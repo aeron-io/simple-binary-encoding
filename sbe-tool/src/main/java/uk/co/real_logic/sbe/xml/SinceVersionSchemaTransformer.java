@@ -47,13 +47,14 @@ class SinceVersionSchemaTransformer implements SchemaTransformer
         final Map<Long, Message> newMessages = new HashMap<>();
         for (final Message message : messages)
         {
+            if (message.sinceVersion() > this.sinceVersion)
+            {
+                continue;
+            }
+
             final List<Field> newFields = removeFields(message.fields(), sinceVersion);
             final Message newMessage = new Message(message, newFields);
-
-            if (newMessage.sinceVersion() <= this.sinceVersion)
-            {
-                newMessages.put((long)newMessage.id(), newMessage);
-            }
+            newMessages.put((long)newMessage.id(), newMessage);
         }
 
         return new MessageSchema(

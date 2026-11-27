@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
-                   package="since-deprecated"
+                   package="since_deprecated"
                    id="109"
                    version="5"
                    semanticVersion="5.2"

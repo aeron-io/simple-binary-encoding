@@ -334,11 +334,13 @@ project(':sbe-tool') {
                 'sbe.validation.stop.on.error': 'true',
                 'sbe.validation.xsd': validationXsdPath,
                 'sbe.generate.precedence.checks': 'true',
-                'sbe.java.precedence.checks.property.name': 'sbe.enable.test.precedence.checks')
+                'sbe.java.precedence.checks.property.name': 'sbe.enable.test.precedence.checks',
+                'sbe.schema.transform.version': '109:4')
         args = ['src/test/resources/json-printer-test-schema.xml',
                 'src/test/resources/composite-elements-schema.xml',
                 'src/test/resources/field-order-check-schema.xml',
-                'src/test/resources/floating-point-infinity-schema.xml']
+                'src/test/resources/floating-point-infinity-schema.xml',
+                'src/test/resources/since-version-filter-schema.xml']
     }
 
     tasks.register('generateTestDtos', JavaExec) {
