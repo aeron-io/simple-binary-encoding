@@ -28,6 +28,7 @@ import javax.xml.xpath.XPathFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static javax.xml.xpath.XPathConstants.NODESET;
 import static uk.co.real_logic.sbe.xml.XmlSchemaParser.*;
@@ -53,6 +54,8 @@ public class Message
     private final int sinceVersion;
     private final int deprecated;
     private final int blockLength;
+    private final String locationInfo;
+    private final ErrorHandler errorHandler;
     private final List<Field> fieldList;
     private final String semanticType;
     private final int computedBlockLength;
@@ -75,12 +78,15 @@ public class Message
         deprecated = Integer.parseInt(getAttributeValue(messageNode, "deprecated", "0"));
         semanticType = getAttributeValueOrNull(messageNode, "semanticType");                // optional
         this.typeByNameMap = typeByNameMap;
+        this.locationInfo = XmlSchemaParser.formatLocationInfo(messageNode);                        // required
+        this.errorHandler = Objects.requireNonNull(
+            (ErrorHandler)messageNode.getOwnerDocument().getUserData(ERROR_HANDLER_KEY));          // required
 
         fieldList = parseMembers(messageNode);
-        computeAndValidateOffsets(messageNode, fieldList, blockLength);
+        computeAndValidateOffsets(locationInfo, errorHandler, fieldList, blockLength);
 
         computedBlockLength = computeMessageRootBlockLength(fieldList);
-        validateBlockLength(messageNode, blockLength, computedBlockLength);
+        validateBlockLength(locationInfo, errorHandler, blockLength, computedBlockLength);
     }
 
     Message(final Message message, final List<Field> newFieldList)
@@ -94,7 +100,11 @@ public class Message
         semanticType = message.semanticType;
         typeByNameMap = message.typeByNameMap;
         fieldList = newFieldList;
+        locationInfo = message.locationInfo;
+        errorHandler = message.errorHandler;
+        computeAndValidateOffsets(locationInfo, errorHandler, fieldList, blockLength);
         computedBlockLength = computeMessageRootBlockLength(newFieldList);
+        validateBlockLength(locationInfo, errorHandler, blockLength, computedBlockLength);
     }
 
     /**
@@ -369,7 +379,8 @@ public class Message
      * Will validate the blockLength of the fields encompassing &lt;message&gt; or &lt;group&gt; and recursively
      * descend into repeated groups.
      */
-    private static int computeAndValidateOffsets(final Node node, final List<Field> fields, final int blockLength)
+    private static int computeAndValidateOffsets(final String locationInfo, final ErrorHandler errorHandler,
+        final List<Field> fields, final int blockLength)
     {
         boolean variableLengthBlock = false;
         int offset = 0;
@@ -378,7 +389,7 @@ public class Message
         {
             if (0 != field.offset() && field.offset() < offset)
             {
-                handleError(node, "Offset provides insufficient space at field: " + field.name());
+                handleError(locationInfo, errorHandler, "Offset provides insufficient space at field: " + field.name());
             }
 
             if (Token.VARIABLE_LENGTH != offset)
@@ -401,9 +412,10 @@ public class Message
 
             if (null != field.groupFields())
             {
-                final int groupBlockLength = computeAndValidateOffsets(node, field.groupFields(), 0);
+                final int groupBlockLength = computeAndValidateOffsets(locationInfo, errorHandler, field.groupFields(),
+                    0);
 
-                validateBlockLength(node, field.blockLength(), groupBlockLength);
+                validateBlockLength(locationInfo, errorHandler, field.blockLength(), groupBlockLength);
                 field.computedBlockLength(Math.max(field.blockLength(), groupBlockLength));
 
                 variableLengthBlock = true;
@@ -464,15 +476,15 @@ public class Message
         return blockLength;
     }
 
-    private static void validateBlockLength(
-        final Node node, final long specifiedBlockLength, final long computedBlockLength)
+    private static void validateBlockLength(final String locationInfo, final ErrorHandler errorHandler,
+        final long specifiedBlockLength, final long computedBlockLength)
     {
         if (0 != specifiedBlockLength && computedBlockLength > specifiedBlockLength)
         {
             final String msg = "specified blockLength provides insufficient space " +
                 computedBlockLength + " > " + specifiedBlockLength;
 
-            handleError(node, msg);
+            handleError(locationInfo, errorHandler, msg);
         }
     }
 

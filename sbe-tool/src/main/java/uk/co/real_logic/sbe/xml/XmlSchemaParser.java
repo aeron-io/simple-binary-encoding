@@ -233,7 +233,8 @@ public class XmlSchemaParser
 
         forEach(
             (NodeList)xPath.compile(MESSAGE_XPATH_EXPR).evaluate(document, XPathConstants.NODESET),
-            (node) -> addMessageWithIdCheck(distinctNames, messageByIdMap, new Message(node, typeByNameMap), node));
+                (node) -> addMessageWithIdCheck(distinctNames, messageByIdMap,
+                    new Message(node, typeByNameMap), node));
 
         if (messageByIdMap.isEmpty())
         {
@@ -252,13 +253,25 @@ public class XmlSchemaParser
     public static void handleError(final Node node, final String msg)
     {
         final ErrorHandler handler = (ErrorHandler)node.getOwnerDocument().getUserData(ERROR_HANDLER_KEY);
+        handleError(formatLocationInfo(node), handler, msg);
+    }
+
+    /**
+     * Handle an error condition as consequence of parsing.
+     *
+     * @param locationInfo information about the location in the XML document.
+     * @param handler      the error handler to use.
+     * @param msg          the error message.
+     */
+    public static void handleError(final String locationInfo, final ErrorHandler handler, final String msg)
+    {
         if (null == handler)
         {
-            throw new IllegalStateException("ERROR: " + formatLocationInfo(node) + msg);
+            throw new IllegalStateException("ERROR: " + locationInfo + msg);
         }
         else
         {
-            handler.error(formatLocationInfo(node) + msg);
+            handler.error(locationInfo + msg);
         }
     }
 
@@ -471,7 +484,7 @@ public class XmlSchemaParser
         messageByIdMap.put((long)message.id(), message);
     }
 
-    private static String formatLocationInfo(final Node node)
+    static String formatLocationInfo(final Node node)
     {
         final Node parentNode = node.getParentNode();
 
