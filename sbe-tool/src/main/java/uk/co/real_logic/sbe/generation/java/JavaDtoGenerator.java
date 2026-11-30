@@ -515,6 +515,16 @@ public class JavaDtoGenerator implements CodeGenerator
         classBuilder.appendPublic()
             .append("\n")
             .append(indent).append("public static ").append(dtoClassName).append(" decodeFrom(")
+            .append("DirectBuffer buffer, int offset)\n")
+            .append(indent).append("{\n")
+            .append(indent).append(INDENT).append("return decodeFrom(buffer, offset, ")
+            .append(decoderClassName).append(".BLOCK_LENGTH, ")
+            .append(decoderClassName).append(".SCHEMA_VERSION);\n")
+            .append(indent).append("}\n");
+
+        classBuilder.appendPublic()
+            .append("\n")
+            .append(indent).append("public static ").append(dtoClassName).append(" decodeFrom(")
             .append("DirectBuffer buffer, int offset, ")
             .append("int actingBlockLength, int actingVersion)\n")
             .append(indent).append("{\n")

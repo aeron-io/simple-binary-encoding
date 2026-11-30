@@ -65,13 +65,15 @@ public class DtoTest
         final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
         final int inputLength = encodeCar(inputBuffer, 0);
 
-        final CarDto dto = CarDto.decodeFrom(inputBuffer, 0, CarDecoder.BLOCK_LENGTH, CarDecoder.SCHEMA_VERSION);
+        final CarDto dto1 = CarDto.decodeFrom(inputBuffer, 0, CarDecoder.BLOCK_LENGTH, CarDecoder.SCHEMA_VERSION);
+        final CarDto dto2 = CarDto.decodeFrom(inputBuffer, 0);
 
         final ExpandableArrayBuffer outputBuffer = new ExpandableArrayBuffer();
-        final int outputLength = CarDto.encodeWith(dto, outputBuffer, 0);
+        final int outputLength = CarDto.encodeWith(dto1, outputBuffer, 0);
 
         assertThat(outputLength, equalTo(inputLength));
         assertThat(outputBuffer.byteArray(), equalTo(inputBuffer.byteArray()));
+        assertEquals(dto1.toString(), dto2.toString());
     }
 
     @Test
@@ -104,14 +106,16 @@ public class DtoTest
         final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
         final int inputLength = encodeCustomCar(inputBuffer, 0);
 
-        final CustomCarDto dto = CustomCarDto.decodeFrom(inputBuffer, 0,
+        final CustomCarDto dto1 = CustomCarDto.decodeFrom(inputBuffer, 0,
             CustomCarDecoder.BLOCK_LENGTH, CustomCarDecoder.SCHEMA_VERSION);
+        final CustomCarDto dto2 = CustomCarDto.decodeFrom(inputBuffer, 0);
 
         final ExpandableArrayBuffer outputBuffer = new ExpandableArrayBuffer();
-        final int outputLength = CustomCarDto.encodeWith(dto, outputBuffer, 0);
+        final int outputLength = CustomCarDto.encodeWith(dto1, outputBuffer, 0);
 
         assertThat(outputLength, equalTo(inputLength));
         assertThat(outputBuffer.byteArray(), equalTo(inputBuffer.byteArray()));
+        assertEquals(dto1.toString(), dto2.toString());
     }
 
     @Test
@@ -242,6 +246,9 @@ public class DtoTest
         input.getBytes(0, otherBytes);
 
         assertArrayEquals(originalBytes, otherBytes);
+
+        final KeywordsDto yetAnotherDto = KeywordsDto.decodeFrom(input, MessageHeaderDecoder.ENCODED_LENGTH);
+        assertEquals(otherDto.toString(), yetAnotherDto.toString());
     }
 
     @Test
