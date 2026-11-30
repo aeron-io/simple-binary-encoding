@@ -104,6 +104,7 @@ public class Message
         errorHandler = message.errorHandler;
         computeAndValidateOffsets(locationInfo, errorHandler, fieldList, blockLength);
         computedBlockLength = computeMessageRootBlockLength(newFieldList);
+        validateBlockLength(locationInfo, errorHandler, blockLength, computedBlockLength);
     }
 
     /**
