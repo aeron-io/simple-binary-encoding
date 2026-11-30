@@ -2,6 +2,12 @@
 
 == 1.43.0 (unreleased)
 
+* **[Java]** Fix since-version schema transform block length validation.
+(https://github.com/aeron-io/simple-binary-encoding/pull/1199[#1199])
+* **[Java]** Add DTO `decodeFrom` overload with default block length and schema version.
+(https://github.com/aeron-io/simple-binary-encoding/pull/1200[#1200])
+* **[Java]** Upgrade to `Gradle` 9.9.3.
+
 == 1.42.1 (2026-11-23)
 
 * **[Java]** Add support for unsigned 64-bit long formatting.
