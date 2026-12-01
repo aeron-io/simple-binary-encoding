@@ -18,6 +18,7 @@ env:
   GRADLE_OPTS: '-Dorg.gradle.daemon=false -Dorg.gradle.java.installations.auto-detect=false -Dorg.gradle.warning.mode=fail'
   JAVA_TOOL_OPTIONS: "--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED"
   JAVA_VERSION: '17'
+  CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
 
 permissions:
   contents: read
