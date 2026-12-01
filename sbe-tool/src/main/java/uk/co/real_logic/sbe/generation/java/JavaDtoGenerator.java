@@ -1204,10 +1204,20 @@ public class JavaDtoGenerator implements CodeGenerator
 
                 if (characterEncoding == null)
                 {
-                    sb.append(indent).append("encoder.put").append(toUpperFirstChar(propertyName)).append("(")
-                        .append("dto.").append(formattedPropertyName).append("(),")
-                        .append("0,")
-                        .append("dto.").append(formattedPropertyName).append("().length);\n");
+                    sb.append(indent).append("if (dto.").append(formattedPropertyName).append("() == null)\n")
+                        .append(indent).append("{\n")
+                        .append(indent).append(INDENT).append("encoder.put").append(
+                            toUpperFirstChar(propertyName)).append("(")
+                        .append("org.agrona.collections.ArrayUtil.EMPTY_BYTE_ARRAY, 0, 0);\n")
+                        .append(indent).append("}\n")
+                        .append(indent).append("else\n")
+                        .append(indent).append("{\n")
+                        .append(indent).append(INDENT).append("encoder.put").append(
+                            toUpperFirstChar(propertyName)).append("(")
+                        .append("dto.").append(formattedPropertyName).append("(), ")
+                        .append("0, ")
+                        .append("dto.").append(formattedPropertyName).append("().length);\n")
+                        .append(indent).append("}\n");
                 }
                 else
                 {
