@@ -299,7 +299,10 @@ jobs:
           config-file: ./.github/codeql/codeql-config.yml
 
       - name: Build
-        run: cd gocode && make
+        run: |
+          cd gocode && make
+          # The OTF/JSON library is only a replaced dependency of the otf tests, which CodeQL doesn't extract, so build it as its own module
+          cd ../sbe-tool/src/main/golang && go build ./...
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
