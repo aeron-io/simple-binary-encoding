@@ -179,3 +179,75 @@ jobs:
       - *codeql-analyze
       - *filter-sarif
       - *upload-sarif
+
+  go-analyze:
+    name: Go Analyze ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    permissions: *analyze-permissions
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ 'go' ]
+        version: [ '1.24.x' ]
+    steps:
+      - *checkout
+
+      - name: Setup Go
+        uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6.4.0
+        with:
+          go-version: ${{ matrix.version }}
+
+      - *setup-java
+      - *setup-build-java
+      - *setup-gradle
+
+      - name: Generate jar
+        run: ./gradlew assemble
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: manual
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Build
+        run: cd gocode && make
+
+      - *codeql-analyze
+      - *upload-sarif
+
+  rust-analyze:
+    name: Rust Analyze ${{ matrix.rust }}
+    runs-on: ubuntu-24.04
+    permissions: *analyze-permissions
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ 'rust' ]
+        rust: [ 'stable' ]
+    steps:
+      - *checkout
+
+      - name: Rust setup
+        uses: actions-rust-lang/setup-rust-toolchain@2b1f5e9b395427c92ee4e3331786ca3c37afe2d7 # v1.16.0
+        with:
+          toolchain: ${{ matrix.rust }}
+
+      - *setup-java
+      - *setup-build-java
+      - *setup-gradle
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Generate codecs
+        # Rust is analysed without a build, but the crates in rust/Cargo.toml depend on the generated codecs
+        run: ./gradlew generateRustCodecs
+
+      - *codeql-analyze
+      - *upload-sarif
