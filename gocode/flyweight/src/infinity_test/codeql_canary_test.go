@@ -1,4 +1,4 @@
-package infinity
+package infinity_test
 
 // TEMP: CodeQL canary, checking this folder is scanned. Each function should raise an alert.
 
