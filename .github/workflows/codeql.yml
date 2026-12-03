@@ -306,6 +306,17 @@ jobs:
         with:
           category: "/language:${{ matrix.language }}"
 
+      - name: TEMP list the files CodeQL extracted
+        run: |
+          zip="$RUNNER_TEMP/codeql_databases/${{ matrix.language }}/src.zip"
+          unzip -Z1 "$zip" | grep '\.go$' | sed "s|^${GITHUB_WORKSPACE#/}/||" | sort > "$RUNNER_TEMP/extracted.txt"
+          find . -name '*.go' -not -path './.git/*' | sed 's|^\./||' | sort > "$RUNNER_TEMP/on-disk.txt"
+          echo "extracted: $(wc -l < "$RUNNER_TEMP/extracted.txt"), on disk: $(wc -l < "$RUNNER_TEMP/on-disk.txt")"
+          echo "--- on disk but not extracted:"
+          comm -13 "$RUNNER_TEMP/extracted.txt" "$RUNNER_TEMP/on-disk.txt"
+          echo "--- extracted but not on disk:"
+          comm -23 "$RUNNER_TEMP/extracted.txt" "$RUNNER_TEMP/on-disk.txt"
+
   rust-analyze:
     name: Rust Analyze ${{ matrix.rust }}
     runs-on: ubuntu-24.04
@@ -361,3 +372,14 @@ jobs:
         uses: github/codeql-action/analyze@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
         with:
           category: "/language:${{ matrix.language }}"
+
+      - name: TEMP list the files CodeQL extracted
+        run: |
+          zip="$RUNNER_TEMP/codeql_databases/${{ matrix.language }}/src.zip"
+          unzip -Z1 "$zip" | grep '\.rs$' | sed "s|^${GITHUB_WORKSPACE#/}/||" | sort > "$RUNNER_TEMP/extracted.txt"
+          find . -name '*.rs' -not -path './.git/*' | sed 's|^\./||' | sort > "$RUNNER_TEMP/on-disk.txt"
+          echo "extracted: $(wc -l < "$RUNNER_TEMP/extracted.txt"), on disk: $(wc -l < "$RUNNER_TEMP/on-disk.txt")"
+          echo "--- on disk but not extracted:"
+          comm -13 "$RUNNER_TEMP/extracted.txt" "$RUNNER_TEMP/on-disk.txt"
+          echo "--- extracted but not on disk:"
+          comm -23 "$RUNNER_TEMP/extracted.txt" "$RUNNER_TEMP/on-disk.txt"
