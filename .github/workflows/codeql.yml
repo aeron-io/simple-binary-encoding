@@ -371,6 +371,14 @@ jobs:
         # Rust is analysed without a build, but the crates in rust/Cargo.toml depend on the generated codecs
         run: ./gradlew generateRustCodecs
 
+      - name: TEMP add CodeQL canaries to the generated crates
+        run: |
+          for lib in generated/rust/*/src/lib.rs; do
+            cp rust/tests/codeql_canary.rs "$(dirname "$lib")/codeql_canary.rs"
+            echo 'pub mod codeql_canary;' >> "$lib"
+          done
+          ls generated/rust/*/src/codeql_canary.rs | wc -l
+
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
         with:
