@@ -26,7 +26,7 @@ jobs:
  
   # The steps and permissions anchored (&name) in this job are reused (*name) by the jobs below.
   java-analyze:
-    name: Java Analyze 17
+    name: Java Analyze ${{ matrix.java }}
     runs-on: ubuntu-24.04
     permissions: &analyze-permissions
       actions: read
@@ -36,6 +36,7 @@ jobs:
       fail-fast: false
       matrix:
         language: [ 'java' ]
+        java: [ '17' ]
     env:
       # Filter out generated code.
       SARIF_PATTERNS: |
@@ -54,14 +55,14 @@ jobs:
         uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
         with:
           distribution: 'zulu'
-          java-version: ${{ env.JAVA_VERSION }}
+          java-version: ${{ matrix.java || env.JAVA_VERSION }}
 
       - &setup-build-java
         name: Setup BUILD_JAVA_HOME & BUILD_JAVA_VERSION
         run: |
           java -Xinternalversion
           echo "BUILD_JAVA_HOME=${JAVA_HOME}" >> $GITHUB_ENV
-          echo "BUILD_JAVA_VERSION=${{ env.JAVA_VERSION }}" >> $GITHUB_ENV
+          echo "BUILD_JAVA_VERSION=${{ matrix.java || env.JAVA_VERSION }}" >> $GITHUB_ENV
 
       - &setup-gradle
         name: Setup Gradle
