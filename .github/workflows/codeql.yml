@@ -24,7 +24,6 @@ permissions:
   
 jobs:
  
-  # The steps and permissions anchored (&name) in this job are reused (*name) by the jobs below.
   java-analyze:
     name: Java Analyze ${{ matrix.java }}
     runs-on: ubuntu-24.04
@@ -38,7 +37,6 @@ jobs:
         language: [ 'java' ]
         java: [ '17' ]
     env:
-      # Filter out generated code.
       SARIF_PATTERNS: |
         -**/generated/**
         -**/generated-src/**
@@ -115,7 +113,6 @@ jobs:
     env:
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      # Filter out generated code.
       SARIF_PATTERNS: |
         -**/sbe-generated/**
     steps:
