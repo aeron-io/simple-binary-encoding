@@ -73,6 +73,7 @@ jobs:
         uses: github/codeql-action/init@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
         with:
           languages: ${{ matrix.language }}
+          build-mode: ${{ env.CODEQL_BUILD_MODE }}
           config-file: ./.github/codeql/codeql-config.yml
 
       - name: Build with Gradle
@@ -189,6 +190,8 @@ jobs:
       matrix:
         language: [ 'go' ]
         version: [ '1.24.x' ]
+    env:
+      CODEQL_BUILD_MODE: manual
     steps:
       - *checkout
 
@@ -204,12 +207,7 @@ jobs:
       - name: Generate jar
         run: ./gradlew assemble
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
-        with:
-          languages: ${{ matrix.language }}
-          build-mode: manual
-          config-file: ./.github/codeql/codeql-config.yml
+      - *codeql-init
 
       - name: Build
         run: |
@@ -229,6 +227,8 @@ jobs:
       matrix:
         language: [ 'rust' ]
         rust: [ 'stable' ]
+    env:
+      CODEQL_BUILD_MODE: none
     steps:
       - *checkout
 
@@ -240,13 +240,7 @@ jobs:
       - *setup-java
       - *setup-build-java
       - *setup-gradle
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@95e58e9a2cdfd71adc6e0353d5c52f41a045d225 # v4.35.2
-        with:
-          languages: ${{ matrix.language }}
-          build-mode: none
-          config-file: ./.github/codeql/codeql-config.yml
+      - *codeql-init
 
       - name: Generate codecs
         # Rust is analysed without a build, but the crates in rust/Cargo.toml depend on the generated codecs
