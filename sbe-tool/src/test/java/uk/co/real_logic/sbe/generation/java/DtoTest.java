@@ -16,6 +16,7 @@
 
 package uk.co.real_logic.sbe.generation.java;
 
+import dto_test.ExtendedCarDto;
 import dto_test.KeywordsDto;
 import dto_test.KeywordsEncoder;
 import dto_test.MessageHeaderDecoder;
@@ -278,6 +279,21 @@ public class DtoTest
 
         encodedLength = CustomCarDto.encodeWithHeaderWith(car, inputBuffer, 0);
         computedLength = car.computeEncodedLength() + CustomMessageHeaderEncoder.ENCODED_LENGTH;
+        assertEquals(encodedLength, computedLength);
+    }
+
+    @Test
+    public void shouldEncodeExtendedCarAndComputeEncodedLength()
+    {
+        final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
+        final ExtendedCarDto car = new ExtendedCarDto();
+
+        int encodedLength = ExtendedCarDto.encodeWith(car, inputBuffer, 0);
+        int computedLength = car.computeEncodedLength();
+        assertEquals(encodedLength, computedLength);
+
+        encodedLength = ExtendedCarDto.encodeWithHeaderWith(car, inputBuffer, 0);
+        computedLength = car.computeEncodedLength() + MessageHeaderEncoder.ENCODED_LENGTH;
         assertEquals(encodedLength, computedLength);
     }
 
