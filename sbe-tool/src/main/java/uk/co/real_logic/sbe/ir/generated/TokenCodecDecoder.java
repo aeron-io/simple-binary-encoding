@@ -1016,6 +1016,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -1031,9 +1032,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1048,9 +1051,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1065,8 +1070,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String name()
@@ -1079,8 +1086,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -1088,7 +1096,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -1175,6 +1183,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -1190,9 +1199,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1207,9 +1218,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1224,8 +1237,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String constValue()
@@ -1238,8 +1253,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -1247,7 +1263,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -1334,6 +1350,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -1349,9 +1366,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1366,9 +1385,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1383,8 +1404,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String minValue()
@@ -1397,8 +1420,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -1406,7 +1430,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -1493,6 +1517,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -1508,9 +1533,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1525,9 +1552,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1542,8 +1571,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String maxValue()
@@ -1556,8 +1587,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -1565,7 +1597,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -1652,6 +1684,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -1667,9 +1700,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1684,9 +1719,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1701,8 +1738,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String nullValue()
@@ -1715,8 +1754,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -1724,7 +1764,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -1811,6 +1851,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -1826,9 +1867,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1843,9 +1886,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -1860,8 +1905,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String characterEncoding()
@@ -1874,8 +1921,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -1883,7 +1931,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -1970,6 +2018,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -1985,9 +2034,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2002,9 +2053,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2019,8 +2072,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String epoch()
@@ -2033,8 +2088,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -2042,7 +2098,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -2129,6 +2185,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -2144,9 +2201,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2161,9 +2220,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2178,8 +2239,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String timeUnit()
@@ -2192,8 +2255,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -2201,7 +2265,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -2288,6 +2352,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -2303,9 +2368,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2320,9 +2387,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2337,8 +2406,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String semanticType()
@@ -2351,8 +2422,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -2360,7 +2432,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -2447,6 +2519,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -2462,9 +2535,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2479,9 +2554,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2496,8 +2573,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String description()
@@ -2510,8 +2589,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -2519,7 +2599,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -2606,6 +2686,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -2621,9 +2702,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2638,9 +2721,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2655,8 +2740,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String referencedName()
@@ -2669,8 +2756,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -2678,7 +2766,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -2765,6 +2853,7 @@ public final class TokenCodecDecoder
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
         final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
 
         return dataLength;
@@ -2780,9 +2869,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2797,9 +2888,11 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
-        parentMessage.limit(limit + headerLength + dataLength);
-        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);
+        parentMessage.limit(dataOffset + dataLength);
+        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);
 
         return bytesCopied;
     }
@@ -2814,8 +2907,10 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        parentMessage.limit(limit + headerLength + dataLength);
-        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
+        wrapBuffer.wrap(buffer, dataOffset, dataLength);
     }
 
     public String packageName()
@@ -2828,8 +2923,9 @@ public final class TokenCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
-        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, buffer.capacity());
-        parentMessage.limit(limit + headerLength + dataLength);
+        final int dataOffset = limit + headerLength;
+        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
+        parentMessage.limit(dataOffset + dataLength);
 
         if (0 == dataLength)
         {
@@ -2837,7 +2933,7 @@ public final class TokenCodecDecoder
         }
 
         final byte[] tmp = new byte[dataLength];
-        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);
+        buffer.getBytes(dataOffset, tmp, 0, dataLength);
 
         return new String(tmp, java.nio.charset.StandardCharsets.UTF_8);
     }

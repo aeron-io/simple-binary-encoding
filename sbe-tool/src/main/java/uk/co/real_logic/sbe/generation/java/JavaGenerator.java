@@ -1555,6 +1555,7 @@ public class JavaGenerator implements CodeGenerator
             indent + "        final int limit = parentMessage.limit();\n" +
             indent + "        final int dataLength = %4$s%5$s;\n" +
             indent + "        final int dataOffset = limit + headerLength;\n" +
+            indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());\n" +
             indent + "        parentMessage.limit(dataOffset + dataLength);\n\n" +
             indent + "        return dataLength;\n" +
             indent + "    }\n",
@@ -1607,15 +1608,15 @@ public class JavaGenerator implements CodeGenerator
                 indent + "        final int headerLength = %3$d;\n" +
                 indent + "        final int limit = parentMessage.limit();\n" +
                 indent + "        final int dataLength = %4$s%5$s;\n" +
-                indent + "        java.util.Objects.checkFromIndexSize(limit + headerLength, dataLength, " +
-                "buffer.capacity());\n" +
-                indent + "        parentMessage.limit(limit + headerLength + dataLength);\n\n" +
+                indent + "        final int dataOffset = limit + headerLength;\n" +
+                indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());\n" +
+                indent + "        parentMessage.limit(dataOffset + dataLength);\n\n" +
                 indent + "        if (0 == dataLength)\n" +
                 indent + "        {\n" +
                 indent + "            return \"\";\n" +
                 indent + "        }\n\n" +
                 indent + "        final byte[] tmp = new byte[dataLength];\n" +
-                indent + "        buffer.getBytes(limit + headerLength, tmp, 0, dataLength);\n\n" +
+                indent + "        buffer.getBytes(dataOffset, tmp, 0, dataLength);\n\n" +
                 indent + "        return new String(tmp, %6$s);\n" +
                 indent + "    }\n",
                 propertyName,
@@ -1637,7 +1638,9 @@ public class JavaGenerator implements CodeGenerator
                     indent + "        final int headerLength = %3$d;\n" +
                     indent + "        final int limit = parentMessage.limit();\n" +
                     indent + "        final int dataLength = %4$s%5$s;\n" +
-                    indent + "        final int dataOffset = limit + headerLength;\n\n" +
+                    indent + "        final int dataOffset = limit + headerLength;\n" +
+                    indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, " +
+                    "buffer.capacity());\n" +
                     indent + "        parentMessage.limit(dataOffset + dataLength);\n" +
                     indent + "        buffer.getStringWithoutLengthAscii(dataOffset, dataLength, appendable);\n\n" +
                     indent + "        return dataLength;\n" +
@@ -1670,8 +1673,10 @@ public class JavaGenerator implements CodeGenerator
             indent + "        final int headerLength = %d;\n" +
             indent + "        final int limit = parentMessage.limit();\n" +
             indent + "        final int dataLength = %s%s;\n" +
-            indent + "        parentMessage.limit(limit + headerLength + dataLength);\n" +
-            indent + "        wrapBuffer.wrap(buffer, limit + headerLength, dataLength);\n" +
+            indent + "        final int dataOffset = limit + headerLength;\n" +
+            indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());\n" +
+            indent + "        parentMessage.limit(dataOffset + dataLength);\n" +
+            indent + "        wrapBuffer.wrap(buffer, dataOffset, dataLength);\n" +
             indent + "    }\n",
             Generators.toUpperFirstChar(propertyName),
             readOnlyBuffer,
@@ -1845,9 +1850,11 @@ public class JavaGenerator implements CodeGenerator
             indent + "        final int headerLength = %d;\n" +
             indent + "        final int limit = parentMessage.limit();\n" +
             indent + "        final int dataLength = %s%s;\n" +
+            indent + "        final int dataOffset = limit + headerLength;\n" +
+            indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());\n" +
             indent + "        final int bytesCopied = Math.min(length, dataLength);\n" +
-            indent + "        parentMessage.limit(limit + headerLength + dataLength);\n" +
-            indent + "        buffer.getBytes(limit + headerLength, dst, dstOffset, bytesCopied);\n\n" +
+            indent + "        parentMessage.limit(dataOffset + dataLength);\n" +
+            indent + "        buffer.getBytes(dataOffset, dst, dstOffset, bytesCopied);\n\n" +
             indent + "        return bytesCopied;\n" +
             indent + "    }\n",
             Generators.toUpperFirstChar(propertyName),
