@@ -92,9 +92,7 @@ class LibRsDef
             indent(libRs, 0, "\n");
 
             generateSbeSchemaConsts(libRs, ir);
-
             generateSbeErrorEnum(libRs);
-            generateEitherEnum(libRs);
 
             generateEncoderTraits(libRs);
             generateDecoderTraits(schemaVersionType, libRs);
@@ -149,10 +147,9 @@ class LibRsDef
     static void generateSbeErrorEnum(final Writer writer) throws IOException
     {
         indent(writer, 0, "pub type SbeResult<T> = core::result::Result<T, SbeErr>;\n\n");
+        indent(writer, 0, "#[non_exhaustive]\n");
         indent(writer, 0, "#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\n");
-        indent(writer, 0, "pub enum SbeErr {\n");
-        indent(writer, 1, "ParentNotSet,\n");
-        indent(writer, 0, "}\n");
+        indent(writer, 0, "pub enum SbeErr {}\n");
 
         indent(writer, 0, "impl core::fmt::Display for SbeErr {\n");
         indent(writer, 1, "#[inline]\n");
@@ -162,15 +159,6 @@ class LibRsDef
         indent(writer, 0, "}\n");
 
         indent(writer, 0, "impl std::error::Error for SbeErr {}\n\n");
-    }
-
-    static void generateEitherEnum(final Writer writer) throws IOException
-    {
-        indent(writer, 0, "#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\n");
-        indent(writer, 0, "pub enum Either<L, R> {\n");
-        indent(writer, 1, "Left(L),\n");
-        indent(writer, 1, "Right(R),\n");
-        indent(writer, 0, "}\n\n");
     }
 
     static void generateReadBuf(final Appendable writer, final ByteOrder byteOrder) throws IOException
@@ -225,7 +213,7 @@ class LibRsDef
         // get_slice_at
         indent(writer, 0, "\n");
         indent(writer, 1, "#[inline]\n");
-        indent(writer, 1, "pub fn get_slice_at(&self, index: usize, len: usize) -> &[u8] {\n");
+        indent(writer, 1, "pub fn get_slice_at(&self, index: usize, len: usize) -> &'a [u8] {\n");
         indent(writer, 2, "&self.data[index..index+len]\n");
         indent(writer, 1, "}\n\n");
 

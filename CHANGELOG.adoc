@@ -2,6 +2,7 @@
 
 == 1.43.0 (unreleased)
 
+* **[Rust]** Borrow parent codecs and remove unreachable parent-state error variant.
 * **[Java]** Fix since-version schema transform block length validation.
 (https://github.com/aeron-io/simple-binary-encoding/pull/1199[#1199])
 * **[Java]** Add DTO `decodeFrom` overload with default block length and schema version.

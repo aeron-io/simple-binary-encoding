@@ -10,20 +10,21 @@ fn encode_and_decode_with_custom_header() -> SbeResult<()> {
     let offset = 5;
     assert_eq!(12, custom_message_header_codec::ENCODED_LENGTH);
 
-    let encoder = TestMessageEncoder::default().wrap(
+    let mut encoder = TestMessageEncoder::default().wrap(
         WriteBuf::new(&mut buffer),
         offset + custom_message_header_codec::ENCODED_LENGTH,
     );
     let mut header = encoder.header(offset);
     header.extra(123);
-    let mut encoder = header.parent()?;
+    drop(header);
     encoder.value(456);
 
     assert_eq!(
         [8, 0, 7, 0, 42, 0, 3, 0, 123, 0, 0, 0],
         buffer[offset..offset + 12]
     );
-    let header = CustomMessageHeaderDecoder::default().wrap(ReadBuf::new(&buffer), offset);
+    let buf = ReadBuf::new(&buffer);
+    let header = CustomMessageHeaderDecoder::wrap(&buf, offset);
     assert_eq!(8, header.block_length());
     assert_eq!(7, header.template_id());
     assert_eq!(42, header.schema_id());
