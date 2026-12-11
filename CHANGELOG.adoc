@@ -8,6 +8,7 @@
 (https://github.com/aeron-io/simple-binary-encoding/pull/1200[#1200])
 * **[Java]** Upgrade to `Gradle` 9.9.4.
 * **[Java]** Upgrade to `Mockito` 5.25.0.
+* **[C]** Upgrade to `CMake` 4.5.1.
 
 == 1.42.1 (2026-11-23)
 
