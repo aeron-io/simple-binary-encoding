@@ -1,10 +1,11 @@
 use issue_895::{issue_895_codec::*, message_header_codec::*, *};
 
 fn create_encoder(buffer: &mut Vec<u8>) -> Issue895Encoder<'_> {
-    let issue_895 =
+    let mut issue_895 =
         Issue895Encoder::default().wrap(WriteBuf::new(buffer.as_mut_slice()), ENCODED_LENGTH);
-    let mut header = issue_895.header(0);
-    header.parent().unwrap()
+    let header = issue_895.header(0);
+    drop(header);
+    issue_895
 }
 
 #[test]
@@ -21,7 +22,7 @@ fn issue_895_both_some() -> SbeResult<()> {
 
     // decode...
     let buf = ReadBuf::new(buf.as_slice());
-    let header = MessageHeaderDecoder::default().wrap(buf, 0);
+    let header = MessageHeaderDecoder::wrap(&buf, 0);
     assert_eq!(SBE_BLOCK_LENGTH, header.block_length());
     assert_eq!(SBE_SCHEMA_VERSION, header.version());
     assert_eq!(SBE_TEMPLATE_ID, header.template_id());
@@ -30,7 +31,6 @@ fn issue_895_both_some() -> SbeResult<()> {
     let decoder = Issue895Decoder::default().header(header, 0);
     assert_eq!(Some(2.07), decoder.optional_float());
     assert_eq!(Some(4.12), decoder.optional_double());
-
     Ok(())
 }
 
@@ -44,12 +44,11 @@ fn issue_895_float_none() -> SbeResult<()> {
 
     // decode...
     let buf = ReadBuf::new(buf.as_slice());
-    let header = MessageHeaderDecoder::default().wrap(buf, 0);
+    let header = MessageHeaderDecoder::wrap(&buf, 0);
 
     let decoder = Issue895Decoder::default().header(header, 0);
     assert_eq!(None, decoder.optional_float());
     assert_eq!(Some(4.12), decoder.optional_double());
-
     Ok(())
 }
 
@@ -63,11 +62,10 @@ fn issue_895_double_none() -> SbeResult<()> {
 
     // decode...
     let buf = ReadBuf::new(buffer.as_slice());
-    let header = MessageHeaderDecoder::default().wrap(buf, 0);
+    let header = MessageHeaderDecoder::wrap(&buf, 0);
 
     let decoder = Issue895Decoder::default().header(header, 0);
     assert_eq!(Some(2.07), decoder.optional_float());
     assert_eq!(None, decoder.optional_double());
-
     Ok(())
 }
