@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="structure_counts"
+                   id="1"
+                   version="0"
+                   semanticVersion="1.0"
+                   description="Message header and group dimensions that carry numGroups and numVarDataFields"
+                   byteOrder="littleEndian">
+    <types>
+        <composite name="messageHeader" description="Message identifiers, length of message root and structure counts">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+            <type name="numGroups" primitiveType="uint16"/>
+            <type name="numVarDataFields" primitiveType="uint16"/>
+        </composite>
+        <composite name="groupSizeEncoding" description="Repeating group dimensions and structure counts">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="numInGroup" primitiveType="uint16"/>
+            <type name="numGroups" primitiveType="uint16"/>
+            <type name="numVarDataFields" primitiveType="uint16"/>
+        </composite>
+        <composite name="varStringEncoding" description="Variable length string">
+            <type name="length" primitiveType="uint32" maxValue="1073741824"/>
+            <type name="varData" primitiveType="uint8" length="0" characterEncoding="UTF-8"/>
+        </composite>
+    </types>
+    <sbe:message name="Order" id="1">
+        <field name="id" id="1" type="uint64"/>
+        <group name="legs" id="2" dimensionType="groupSizeEncoding">
+            <field name="legId" id="3" type="uint32"/>
+            <group name="fills" id="4" dimensionType="groupSizeEncoding">
+                <field name="qty" id="5" type="uint32"/>
+            </group>
+            <data name="legNote" id="6" type="varStringEncoding"/>
+        </group>
+        <group name="tags" id="7" dimensionType="groupSizeEncoding">
+            <field name="tag" id="8" type="uint32"/>
+        </group>
+        <data name="account" id="9" type="varStringEncoding"/>
+        <data name="note" id="10" type="varStringEncoding"/>
+    </sbe:message>
+    <sbe:message name="Ping" id="2">
+        <field name="id" id="1" type="uint64"/>
+    </sbe:message>
+</sbe:messageSchema>

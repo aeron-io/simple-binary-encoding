@@ -238,7 +238,12 @@ public class CppGenerator implements CodeGenerator
                 final String[] namespaces = fetchTypesPackageName(msgToken, ir);
                 out.append(generateFileHeader(namespaces, className, typesToInclude));
                 out.append(generateClassDeclaration(className));
-                out.append(generateMessageFlyweightCode(className, msgToken, fieldPrecedenceModel));
+                out.append(generateMessageFlyweightCode(
+                    className,
+                    msgToken,
+                    fieldPrecedenceModel,
+                    countRootLevel(groups, Signal.BEGIN_GROUP),
+                    countRootLevel(varData, Signal.BEGIN_VAR_DATA)));
                 out.append(generateFullyEncodedCheck(fieldPrecedenceModel));
 
                 final StringBuilder sb = new StringBuilder();
@@ -645,7 +650,23 @@ public class CppGenerator implements CodeGenerator
             final Token numInGroupToken = Generators.findFirst("numInGroup", tokens, i);
             final String cppTypeForNumInGroup = cppTypeName(numInGroupToken.encoding().primitiveType());
 
-            generateGroupClassHeader(sb, groupName, groupToken, tokens, fieldPrecedenceModel, i, indent + INDENT);
+            int bodyIndex = i + 1 + tokens.get(i + 1).componentTokenCount();
+            bodyIndex = collectFields(tokens, bodyIndex, new ArrayList<>());
+            final List<Token> nestedGroups = new ArrayList<>();
+            bodyIndex = collectGroups(tokens, bodyIndex, nestedGroups);
+            final List<Token> nestedVarData = new ArrayList<>();
+            collectVarData(tokens, bodyIndex, nestedVarData);
+
+            generateGroupClassHeader(
+                sb,
+                groupName,
+                groupToken,
+                tokens,
+                fieldPrecedenceModel,
+                i,
+                indent + INDENT,
+                countRootLevel(nestedGroups, Signal.BEGIN_GROUP),
+                countRootLevel(nestedVarData, Signal.BEGIN_VAR_DATA));
 
             ++i;
             final int groupHeaderTokenCount = tokens.get(i).componentTokenCount();
@@ -679,9 +700,14 @@ public class CppGenerator implements CodeGenerator
         final List<Token> tokens,
         final FieldPrecedenceModel fieldPrecedenceModel,
         final int index,
-        final String indent)
+        final String indent,
+        final int numGroups,
+        final int numVarDataFields)
     {
         final String dimensionsClassName = formatClassName(tokens.get(index + 1).name());
+        final List<Token> dimensionsTokens =
+            tokens.subList(index + 1, index + 1 + tokens.get(index + 1).componentTokenCount());
+        final boolean hasStructureCounts = hasStructureCounts(dimensionsTokens);
         final int dimensionHeaderLength = tokens.get(index + 1).encodedLength();
         final int blockLength = tokens.get(index).encodedLength();
         final Token blockLengthToken = Generators.findFirst("blockLength", tokens, index);
@@ -818,6 +844,7 @@ public class CppGenerator implements CodeGenerator
             indent + "        %7$s dimensions(buffer, *pos, bufferLength, actingVersion);\n" +
             indent + "        dimensions.blockLength(static_cast<%1$s>(%2$d));\n" +
             indent + "        dimensions.numInGroup(static_cast<%3$s>(count));\n" +
+            "%10$s" +
             indent + "        m_index = 0;\n" +
             indent + "        m_count = count;\n" +
             indent + "        m_blockLength = %2$d;\n" +
@@ -835,7 +862,10 @@ public class CppGenerator implements CodeGenerator
             generateMaxValueLiteral(numInGroupToken.encoding(), ""),
             dimensionsClassName,
             codecStateParameter,
-            codecStateAssignment);
+            codecStateAssignment,
+            hasStructureCounts ?
+            indent + "        dimensions.numGroups(sbeNumGroups());\n" +
+            indent + "        dimensions.numVarDataFields(sbeNumVarDataFields());\n" : "");
 
         if (groupToken.version() > 0)
         {
@@ -882,6 +912,7 @@ public class CppGenerator implements CodeGenerator
             indent + "    {\n" +
             indent + "        return %2$d;\n" +
             indent + "    }\n\n" +
+            "%5$s" +
 
             indent + "    SBE_NODISCARD std::uint64_t sbeActingBlockLength() SBE_NOEXCEPT\n" +
             indent + "    {\n" +
@@ -938,7 +969,9 @@ public class CppGenerator implements CodeGenerator
             dimensionHeaderLength,
             blockLength,
             groupClassName,
-            onNextAccessOrderCall);
+            onNextAccessOrderCall,
+            hasStructureCounts ?
+                generateStructureCountMethods(dimensionsTokens, numGroups, numVarDataFields, indent) : "");
 
         sb.append("\n")
             .append(indent).append("    inline std::uint64_t resetCountToIndex()\n")
@@ -2889,8 +2922,12 @@ public class CppGenerator implements CodeGenerator
     private CharSequence generateMessageFlyweightCode(
         final String className,
         final Token token,
-        final FieldPrecedenceModel fieldPrecedenceModel)
+        final FieldPrecedenceModel fieldPrecedenceModel,
+        final int numGroups,
+        final int numVarDataFields)
     {
+        final List<Token> headerTokens = ir.headerStructure().tokens();
+        final boolean hasStructureCounts = hasStructureCounts(headerTokens);
         final String blockLengthType = cppTypeName(ir.headerStructure().blockLengthType());
         final String templateIdType = cppTypeName(ir.headerStructure().templateIdType());
         final String schemaIdType = cppTypeName(ir.headerStructure().schemaIdType());
@@ -2973,6 +3010,7 @@ public class CppGenerator implements CodeGenerator
             "    {\n" +
             "        return %8$s;\n" +
             "    }\n\n" +
+            "%23$s" +
 
             "    SBE_NODISCARD static const char *sbeSemanticVersion() SBE_NOEXCEPT\n" +
             "    {\n" +
@@ -3010,7 +3048,7 @@ public class CppGenerator implements CodeGenerator
             "            .blockLength(sbeBlockLength())\n" +
             "            .templateId(sbeTemplateId())\n" +
             "            .schemaId(sbeSchemaId())\n" +
-            "            .version(sbeSchemaVersion());\n\n" +
+            "            .version(sbeSchemaVersion())%24$s;\n\n" +
 
             "        m_buffer = buffer;\n" +
             "        m_bufferLength = bufferLength;\n" +
@@ -3118,7 +3156,10 @@ public class CppGenerator implements CodeGenerator
             generateOnWrappedListener(fieldPrecedenceModel),
             generateCodecStateTransitionForWrapping(fieldPrecedenceModel),
             generateHiddenCopyConstructor("    ", className),
-            generateCheckForNotWrappedState("decodeLength", fieldPrecedenceModel));
+            generateCheckForNotWrappedState("decodeLength", fieldPrecedenceModel),
+            hasStructureCounts ? generateStructureCountMethods(headerTokens, numGroups, numVarDataFields, "") : "",
+            hasStructureCounts ?
+                "\n            .numGroups(sbeNumGroups())\n            .numVarDataFields(sbeNumVarDataFields())" : "");
     }
 
     private CharSequence generateAccessOrderErrorType(final FieldPrecedenceModel fieldPrecedenceModel)
@@ -4700,5 +4741,59 @@ public class CppGenerator implements CodeGenerator
         }
         sb.append(indent).append("        return *this;\n");
         sb.append(indent).append("    }\n");
+    }
+
+    private static int countRootLevel(final List<Token> tokens, final Signal signal)
+    {
+        int count = 0;
+        for (int i = 0, size = tokens.size(); i < size; i += tokens.get(i).componentTokenCount())
+        {
+            if (tokens.get(i).signal() == signal)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private static Token findEncoding(final List<Token> compositeTokens, final String name)
+    {
+        for (final Token token : compositeTokens)
+        {
+            if (token.signal() == Signal.ENCODING && token.name().equals(name))
+            {
+                return token;
+            }
+        }
+
+        return null;
+    }
+
+    private static boolean hasStructureCounts(final List<Token> compositeTokens)
+    {
+        return null != findEncoding(compositeTokens, "numGroups") &&
+            null != findEncoding(compositeTokens, "numVarDataFields");
+    }
+
+    private static CharSequence generateStructureCountMethods(
+        final List<Token> compositeTokens, final int numGroups, final int numVarDataFields, final String indent)
+    {
+        final String numGroupsType =
+            cppTypeName(findEncoding(compositeTokens, "numGroups").encoding().primitiveType());
+        final String numVarDataFieldsType =
+            cppTypeName(findEncoding(compositeTokens, "numVarDataFields").encoding().primitiveType());
+
+        return
+            indent + "    SBE_NODISCARD static SBE_CONSTEXPR " + numGroupsType + " sbeNumGroups() SBE_NOEXCEPT\n" +
+            indent + "    {\n" +
+            indent + "        return " + numGroups + ";\n" +
+            indent + "    }\n\n" +
+
+            indent + "    SBE_NODISCARD static SBE_CONSTEXPR " + numVarDataFieldsType +
+            " sbeNumVarDataFields() SBE_NOEXCEPT\n" +
+            indent + "    {\n" +
+            indent + "        return " + numVarDataFields + ";\n" +
+            indent + "    }\n\n";
     }
 }
