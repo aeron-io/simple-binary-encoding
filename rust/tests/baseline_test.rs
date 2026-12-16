@@ -1,7 +1,7 @@
 use examples_baseline::{
     boolean_type::BooleanType, boost_type::BoostType, car_codec::*, message_header_codec,
     message_header_codec::MessageHeaderDecoder, model::Model, optional_extras::OptionalExtras,
-    Encoder, ReadBuf, SbeResult, WriteBuf,
+    ActingVersion, Encoder, ReadBuf, SbeResult, WriteBuf,
 };
 use std::{fs::File, io::prelude::*};
 
@@ -28,6 +28,16 @@ fn run_car_baseline_example() -> SbeResult<()> {
         }
     }
     Ok(())
+}
+
+#[test]
+fn unversioned_composites_forward_the_message_acting_version() {
+    let buffer = [0; SBE_BLOCK_LENGTH as usize];
+    let acting_version = SBE_SCHEMA_VERSION + 1;
+    let car = CarDecoder::default().wrap(ReadBuf::new(&buffer), 0, SBE_BLOCK_LENGTH, acting_version);
+    let engine = car.engine_decoder();
+    assert_eq!(acting_version, engine.acting_version());
+    assert_eq!(acting_version, engine.booster_decoder().acting_version());
 }
 
 fn decode_car_and_assert_expected_content(buffer: &[u8]) -> SbeResult<()> {

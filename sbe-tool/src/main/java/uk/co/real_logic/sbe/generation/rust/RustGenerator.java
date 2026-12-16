@@ -1833,15 +1833,12 @@ public class RustGenerator implements CodeGenerator
         final int level,
         final String name) throws IOException
     {
-        if (version > 0)
-        {
-            indent(out, level, "impl<'p, P> ActingVersion for %s<'p, P> where P: ActingVersion {\n", name);
-            indent(out, level + 1, "#[inline]\n");
-            indent(out, level + 1, "fn acting_version(&self) -> %s {\n", schemaVersionType);
-            indent(out, level + 2, "self.parent.acting_version()\n");
-            indent(out, level + 1, "}\n");
-            indent(out, level, "}\n\n");
-        }
+        indent(out, level, "impl<'p, P> ActingVersion for %s<'p, P> where P: ActingVersion {\n", name);
+        indent(out, level + 1, "#[inline]\n");
+        indent(out, level + 1, "fn acting_version(&self) -> %s {\n", schemaVersionType);
+        indent(out, level + 2, "self.parent.acting_version()\n");
+        indent(out, level + 1, "}\n");
+        indent(out, level, "}\n\n");
 
         indent(out, level, "impl<'a, 'p, P> Reader<'a> for %s<'p, P> where P: Reader<'a> %s{\n",
             name, version > 0 ? "+ ActingVersion " : "");
