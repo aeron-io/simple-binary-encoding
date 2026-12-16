@@ -15,7 +15,7 @@ fn create_encoder(buffer: &mut Vec<u8>) -> Issue435Encoder<'_> {
 }
 
 #[test]
-fn issue_435_ref_test() -> SbeResult<()> {
+fn issue_435_ref_test() {
     assert_eq!(9, message_header_codec::ENCODED_LENGTH);
     assert_eq!(1, SBE_BLOCK_LENGTH);
     assert_eq!(0, SBE_SCHEMA_VERSION);
@@ -37,5 +37,4 @@ fn issue_435_ref_test() -> SbeResult<()> {
 
     let decoder = Issue435Decoder::default().header(header, 0);
     assert_eq!(EnumRef::Two, decoder.example_decoder().e());
-    Ok(())
 }

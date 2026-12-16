@@ -1,7 +1,7 @@
 use examples_baseline::{
     boolean_type::BooleanType, boost_type::BoostType, car_codec::*, message_header_codec,
     message_header_codec::MessageHeaderDecoder, model::Model, optional_extras::OptionalExtras,
-    ActingVersion, Encoder, ReadBuf, SbeResult, WriteBuf,
+    ActingVersion, Encoder, ReadBuf, WriteBuf,
 };
 use std::{fs::File, io::prelude::*};
 
@@ -14,19 +14,13 @@ fn read_sbe_file_generated_from_java_example() -> std::io::Result<Vec<u8>> {
 }
 
 #[test]
-fn run_car_baseline_example() -> SbeResult<()> {
-    match read_sbe_file_generated_from_java_example() {
-        Ok(reference_example_bytes) => {
-            decode_car_and_assert_expected_content(&reference_example_bytes)?;
-            let (limit, mut bytes_encoded_from_rust) = encode_car_from_scratch()?;
-            decode_car_and_assert_expected_content(bytes_encoded_from_rust.as_slice())?;
-            bytes_encoded_from_rust.truncate(limit);
-            assert_eq!(reference_example_bytes, bytes_encoded_from_rust);
-        }
-        Err(e) => {
-            panic!("{:?}", e)
-        }
-    }
+fn run_car_baseline_example() -> std::io::Result<()> {
+    let reference_example_bytes = read_sbe_file_generated_from_java_example()?;
+    decode_car_and_assert_expected_content(&reference_example_bytes);
+    let (limit, mut bytes_encoded_from_rust) = encode_car_from_scratch();
+    decode_car_and_assert_expected_content(bytes_encoded_from_rust.as_slice());
+    bytes_encoded_from_rust.truncate(limit);
+    assert_eq!(reference_example_bytes, bytes_encoded_from_rust);
     Ok(())
 }
 
@@ -40,7 +34,7 @@ fn unversioned_composites_forward_the_message_acting_version() {
     assert_eq!(acting_version, engine.booster_decoder().acting_version());
 }
 
-fn decode_car_and_assert_expected_content(buffer: &[u8]) -> SbeResult<()> {
+fn decode_car_and_assert_expected_content(buffer: &[u8]) {
     let mut car = CarDecoder::default();
 
     let buf = ReadBuf::new(buffer);
@@ -166,10 +160,9 @@ fn decode_car_and_assert_expected_content(buffer: &[u8]) -> SbeResult<()> {
         "abcdef",
         String::from_utf8_lossy(car.activation_code_slice(coord))
     );
-    Ok(())
 }
 
-fn encode_car_from_scratch() -> SbeResult<(usize, Vec<u8>)> {
+fn encode_car_from_scratch() -> (usize, Vec<u8>) {
     let mut buffer = vec![0u8; 256];
     let mut car = CarEncoder::default();
     let mut extras = OptionalExtras::default();
@@ -262,7 +255,7 @@ fn encode_car_from_scratch() -> SbeResult<(usize, Vec<u8>)> {
         .activation_code(b"abcdef");
 
     let limit = car.get_limit();
-    Ok((limit, buffer))
+    (limit, buffer)
 }
 
 #[test]

@@ -1,11 +1,11 @@
 use custom_header::{
     custom_message_header_codec::{self, CustomMessageHeaderDecoder},
     test_message_codec::{TestMessageDecoder, TestMessageEncoder},
-    ReadBuf, SbeResult, WriteBuf,
+    ReadBuf, WriteBuf,
 };
 
 #[test]
-fn encode_and_decode_with_custom_header() -> SbeResult<()> {
+fn encode_and_decode_with_custom_header() {
     let mut buffer = [0u8; 64];
     let offset = 5;
     assert_eq!(12, custom_message_header_codec::ENCODED_LENGTH);
@@ -34,5 +34,4 @@ fn encode_and_decode_with_custom_header() -> SbeResult<()> {
     let decoder = TestMessageDecoder::default().header(header, offset);
     assert_eq!(456, decoder.value());
     assert_eq!(8, decoder.encoded_length());
-    Ok(())
 }

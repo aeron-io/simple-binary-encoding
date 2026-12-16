@@ -92,7 +92,6 @@ class LibRsDef
             indent(libRs, 0, "\n");
 
             generateSbeSchemaConsts(libRs, ir);
-            generateSbeErrorEnum(libRs);
 
             generateEncoderTraits(libRs);
             generateDecoderTraits(schemaVersionType, libRs);
@@ -142,23 +141,6 @@ class LibRsDef
         indent(writer, 0, "pub const SBE_SCHEMA_ID: %s = %d;\n", schemaIdType, ir.id());
         indent(writer, 0, "pub const SBE_SCHEMA_VERSION: %s = %d;\n", schemaVersionType, ir.version());
         indent(writer, 0, "pub const SBE_SEMANTIC_VERSION: &str = \"%s\";\n\n", semanticVersion);
-    }
-
-    static void generateSbeErrorEnum(final Writer writer) throws IOException
-    {
-        indent(writer, 0, "pub type SbeResult<T> = core::result::Result<T, SbeErr>;\n\n");
-        indent(writer, 0, "#[non_exhaustive]\n");
-        indent(writer, 0, "#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\n");
-        indent(writer, 0, "pub enum SbeErr {}\n");
-
-        indent(writer, 0, "impl core::fmt::Display for SbeErr {\n");
-        indent(writer, 1, "#[inline]\n");
-        indent(writer, 1, "fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {\n");
-        indent(writer, 2, "write!(f, \"{self:?}\")\n");
-        indent(writer, 1, "}\n");
-        indent(writer, 0, "}\n");
-
-        indent(writer, 0, "impl std::error::Error for SbeErr {}\n\n");
     }
 
     static void generateReadBuf(final Appendable writer, final ByteOrder byteOrder) throws IOException

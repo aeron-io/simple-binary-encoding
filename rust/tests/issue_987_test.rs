@@ -18,7 +18,7 @@ fn create_encoder(buffer: &mut Vec<u8>, off: usize) -> Issue987Encoder<'_> {
 }
 
 #[test]
-fn encode_2_messages_and_then_decode() -> SbeResult<()> {
+fn encode_2_messages_and_then_decode() {
     let mut buffer = vec![0u8; 256];
 
     let mut off = 0;
@@ -76,5 +76,4 @@ fn encode_2_messages_and_then_decode() -> SbeResult<()> {
     assert_eq!(21, other_decoder.f1());
     assert_eq!(22, other_decoder.f2());
 
-    Ok(())
 }

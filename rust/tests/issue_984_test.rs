@@ -11,7 +11,7 @@ fn create_encoder(buffer: &mut Vec<u8>) -> SimpleMessageEncoder<'_> {
 }
 
 #[test]
-fn round_trip() -> SbeResult<()> {
+fn round_trip() {
     // encode...
     let mut buffer = vec![0u8; 256];
     let mut simple_msg_encoder = create_encoder(&mut buffer);
@@ -42,5 +42,4 @@ fn round_trip() -> SbeResult<()> {
     assert_eq!([1, 2, 3, 4], grp_decoder.f1());
     assert_eq!([1, 2, 3, 4, 5], grp_decoder.f2());
     assert_eq!([1, 2, 3, 4, 5, 6], grp_decoder.f3());
-    Ok(())
 }

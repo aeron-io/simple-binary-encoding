@@ -9,7 +9,7 @@ fn create_encoder(buffer: &mut Vec<u8>) -> Issue895Encoder<'_> {
 }
 
 #[test]
-fn issue_895_both_some() -> SbeResult<()> {
+fn issue_895_both_some() {
     assert_eq!(8, ENCODED_LENGTH);
     assert_eq!(12, SBE_BLOCK_LENGTH);
     assert_eq!(0, SBE_SCHEMA_VERSION);
@@ -31,11 +31,10 @@ fn issue_895_both_some() -> SbeResult<()> {
     let decoder = Issue895Decoder::default().header(header, 0);
     assert_eq!(Some(2.07), decoder.optional_float());
     assert_eq!(Some(4.12), decoder.optional_double());
-    Ok(())
 }
 
 #[test]
-fn issue_895_float_none() -> SbeResult<()> {
+fn issue_895_float_none() {
     // encode...
     let mut buf = vec![0u8; 256];
     let mut encoder = create_encoder(&mut buf);
@@ -49,11 +48,10 @@ fn issue_895_float_none() -> SbeResult<()> {
     let decoder = Issue895Decoder::default().header(header, 0);
     assert_eq!(None, decoder.optional_float());
     assert_eq!(Some(4.12), decoder.optional_double());
-    Ok(())
 }
 
 #[test]
-fn issue_895_double_none() -> SbeResult<()> {
+fn issue_895_double_none() {
     // encode...
     let mut buffer = vec![0u8; 256];
     let mut encoder = create_encoder(&mut buffer);
@@ -67,5 +65,4 @@ fn issue_895_double_none() -> SbeResult<()> {
     let decoder = Issue895Decoder::default().header(header, 0);
     assert_eq!(Some(2.07), decoder.optional_float());
     assert_eq!(None, decoder.optional_double());
-    Ok(())
 }

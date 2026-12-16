@@ -22,12 +22,12 @@ pub fn car_encode_benchmark(c: &mut Criterion) {
 
     c.bench_function("encode car", |b| {
         b.iter(|| {
-            let _length = encode(black_box(&mut state)).unwrap();
+            let _length = encode(black_box(&mut state));
         })
     });
 }
 
-fn encode(state: &mut State) -> SbeResult<usize> {
+fn encode(state: &mut State) -> usize {
     let buffer = state.buffer.as_mut_slice();
     let mut car = CarEncoder::default();
     let mut extras = OptionalExtras::default();
@@ -106,24 +106,24 @@ fn encode(state: &mut State) -> SbeResult<usize> {
     car.manufacturer(MANUFACTURER);
     car.model(MODEL);
 
-    Ok(car.encoded_length())
+    car.encoded_length()
 }
 
 pub fn car_decode_benchmark(c: &mut Criterion) {
     let mut state = State {
         buffer: vec![0u8; 1024],
     };
-    let encoded_len = encode(&mut state).unwrap();
+    let encoded_len = encode(&mut state);
 
     c.bench_function("decode car", |b| {
         b.iter(|| {
-            let decoded_len = decode(black_box(&state)).unwrap();
+            let decoded_len = decode(black_box(&state));
             assert_eq!(encoded_len, decoded_len);
         })
     });
 }
 
-fn decode(state: &State) -> SbeResult<usize> {
+fn decode(state: &State) -> usize {
     let mut car = CarDecoder::default();
 
     let buf = ReadBuf::new(state.buffer.as_slice());
@@ -185,7 +185,7 @@ fn decode(state: &State) -> SbeResult<usize> {
     let coord = car.model_decoder();
     car.model_slice(coord);
 
-    Ok(car.encoded_length())
+    car.encoded_length()
 }
 
 criterion_group!(benches, car_encode_benchmark, car_decode_benchmark);

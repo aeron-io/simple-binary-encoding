@@ -2,11 +2,11 @@ use baseline_bigendian::car_codec::{CarDecoder, CarEncoder, SBE_TEMPLATE_ID};
 use baseline_bigendian::{
     boolean_type::BooleanType, boost_type::BoostType, message_header_codec,
     message_header_codec::MessageHeaderDecoder, model::Model, optional_extras::OptionalExtras,
-    Encoder, ReadBuf, SbeResult, WriteBuf,
+    Encoder, ReadBuf, WriteBuf,
 };
 
 #[test]
-fn big_endian_baseline_example() -> SbeResult<()> {
+fn big_endian_baseline_example() {
     // The byte array is from the java example made by running
     // with -Dsbe.encoding.filename and then decoded using od -tu1
     let big_endian_bytes: Vec<u8> = vec![
@@ -21,15 +21,14 @@ fn big_endian_baseline_example() -> SbeResult<()> {
         67, 105, 118, 105, 99, 32, 86, 84, 105, 0, 0, 0, 6, 97, 98, 99, 100, 101, 102,
     ];
 
-    decode_car_and_assert_expected_content(&big_endian_bytes)?;
-    let (limit, mut bytes_encoded_from_rust) = encode_car_from_scratch()?;
-    decode_car_and_assert_expected_content(bytes_encoded_from_rust.as_slice())?;
+    decode_car_and_assert_expected_content(&big_endian_bytes);
+    let (limit, mut bytes_encoded_from_rust) = encode_car_from_scratch();
+    decode_car_and_assert_expected_content(bytes_encoded_from_rust.as_slice());
     bytes_encoded_from_rust.truncate(limit);
     assert_eq!(big_endian_bytes, bytes_encoded_from_rust);
-    Ok(())
 }
 
-fn decode_car_and_assert_expected_content(buffer: &[u8]) -> SbeResult<()> {
+fn decode_car_and_assert_expected_content(buffer: &[u8]) {
     let mut car = CarDecoder::default();
 
     let buf = ReadBuf::new(buffer);
@@ -152,10 +151,9 @@ fn decode_car_and_assert_expected_content(buffer: &[u8]) -> SbeResult<()> {
 
     let coord = car.activation_code_decoder();
     assert_eq!(b"abcdef", car.activation_code_slice(coord));
-    Ok(())
 }
 
-fn encode_car_from_scratch() -> SbeResult<(usize, Vec<u8>)> {
+fn encode_car_from_scratch() -> (usize, Vec<u8>) {
     let mut buffer = vec![0u8; 256];
     let mut car = CarEncoder::default();
     let mut extras = OptionalExtras::default();
@@ -247,5 +245,5 @@ fn encode_car_from_scratch() -> SbeResult<(usize, Vec<u8>)> {
         .activation_code("abcdef");
 
     let limit = car.get_limit();
-    Ok((limit, buffer))
+    (limit, buffer)
 }

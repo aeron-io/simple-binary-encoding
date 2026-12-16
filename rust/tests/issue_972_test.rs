@@ -11,7 +11,7 @@ fn create_encoder(buffer: &mut Vec<u8>) -> Issue972Encoder<'_> {
 }
 
 #[test]
-fn round_trip() -> SbeResult<()> {
+fn round_trip() {
     // encode...
     let mut buffer = vec![0u8; 256];
     let mut encoder = create_encoder(&mut buffer);
@@ -36,5 +36,4 @@ fn round_trip() -> SbeResult<()> {
     } else {
         panic!()
     }
-    Ok(())
 }
