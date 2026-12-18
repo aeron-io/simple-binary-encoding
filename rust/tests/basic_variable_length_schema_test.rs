@@ -18,7 +18,7 @@ fn should_limit_var_data_length() {
         WriteBuf::new(buffer.as_mut_slice()),
         message_header_codec::ENCODED_LENGTH,
     );
-    encoder = encoder.header(0).parent().unwrap();
+    drop(encoder.header(0));
 
     let password: String = (0..1024).map(|_| 'x' as char).collect();
     encoder.encrypted_new_password(password.as_bytes());
@@ -26,7 +26,7 @@ fn should_limit_var_data_length() {
 
     // decode...
     let buf = ReadBuf::new(buffer.as_slice());
-    let header = MessageHeaderDecoder::default().wrap(buf, 0);
+    let header = MessageHeaderDecoder::wrap(&buf, 0);
     assert_eq!(SBE_BLOCK_LENGTH, header.block_length());
     assert_eq!(SBE_SCHEMA_VERSION, header.version());
     assert_eq!(SBE_TEMPLATE_ID, header.template_id());

@@ -8,16 +8,17 @@ use issue_987::{
 };
 
 fn create_encoder(buffer: &mut Vec<u8>, off: usize) -> Issue987Encoder<'_> {
-    let encoder = Issue987Encoder::default().wrap(
+    let mut encoder = Issue987Encoder::default().wrap(
         WriteBuf::new(buffer.as_mut_slice()),
         off + message_header_codec::ENCODED_LENGTH,
     );
-    let mut header = encoder.header(off);
-    header.parent().unwrap()
+    let header = encoder.header(off);
+    drop(header);
+    encoder
 }
 
 #[test]
-fn encode_2_messages_and_then_decode() -> SbeResult<()> {
+fn encode_2_messages_and_then_decode() {
     let mut buffer = vec![0u8; 256];
 
     let mut off = 0;
@@ -28,10 +29,11 @@ fn encode_2_messages_and_then_decode() -> SbeResult<()> {
     let mut other_encoder = encoder.new_field_encoder();
     other_encoder.f1(11);
     other_encoder.f2(12);
-    let encoder = other_encoder.parent().unwrap();
+    drop(other_encoder);
 
     // Update offset
     off += message_header_codec::ENCODED_LENGTH + encoder.encoded_length();
+    drop(encoder);
 
     // encode message 2
     let mut encoder = create_encoder(&mut buffer, off);
@@ -39,13 +41,15 @@ fn encode_2_messages_and_then_decode() -> SbeResult<()> {
     let mut other_encoder = encoder.new_field_encoder();
     other_encoder.f1(21);
     other_encoder.f2(22);
+    drop(other_encoder);
+    drop(encoder);
 
     // decoding ...
     off = 0;
 
     // decode message 1
     let buf = ReadBuf::new(buffer.as_slice());
-    let header = MessageHeaderDecoder::default().wrap(buf, off);
+    let header = MessageHeaderDecoder::wrap(&buf, off);
     assert_eq!(SBE_BLOCK_LENGTH, header.block_length());
     assert_eq!(SBE_SCHEMA_VERSION, header.version());
     assert_eq!(SBE_TEMPLATE_ID, header.template_id());
@@ -61,7 +65,7 @@ fn encode_2_messages_and_then_decode() -> SbeResult<()> {
 
     // decode message 2
     let buf = ReadBuf::new(buffer.as_slice());
-    let header = MessageHeaderDecoder::default().wrap(buf, off);
+    let header = MessageHeaderDecoder::wrap(&buf, off);
     assert_eq!(SBE_BLOCK_LENGTH, header.block_length());
     assert_eq!(SBE_SCHEMA_VERSION, header.version());
     assert_eq!(SBE_TEMPLATE_ID, header.template_id());
@@ -72,5 +76,4 @@ fn encode_2_messages_and_then_decode() -> SbeResult<()> {
     assert_eq!(21, other_decoder.f1());
     assert_eq!(22, other_decoder.f2());
 
-    Ok(())
 }

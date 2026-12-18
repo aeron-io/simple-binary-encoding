@@ -22,21 +22,18 @@ pub fn car_encode_benchmark(c: &mut Criterion) {
 
     c.bench_function("encode car", |b| {
         b.iter(|| {
-            let _length = encode(black_box(&mut state)).unwrap();
+            let _length = encode(black_box(&mut state));
         })
     });
 }
 
-fn encode(state: &mut State) -> SbeResult<usize> {
+fn encode(state: &mut State) -> usize {
     let buffer = state.buffer.as_mut_slice();
     let mut car = CarEncoder::default();
-    let mut fuel_figures = FuelFiguresEncoder::default();
-    let mut performance_figures = PerformanceFiguresEncoder::default();
-    let mut acceleration = AccelerationEncoder::default();
     let mut extras = OptionalExtras::default();
 
     car = car.wrap(WriteBuf::new(buffer), message_header_codec::ENCODED_LENGTH);
-    car = car.header(0).parent()?;
+    drop(car.header(0));
 
     car.code(Model::A);
     car.model_year(2005);
@@ -54,83 +51,83 @@ fn encode(state: &mut State) -> SbeResult<usize> {
     engine.num_cylinders(8);
     engine.manufacturer_code(&[97, 98, 99]); // abc
 
-    car = engine.parent()?;
-    fuel_figures = car.fuel_figures_encoder(3, fuel_figures);
-    fuel_figures.advance()?;
+    drop(engine);
+    let mut fuel_figures = car.fuel_figures_encoder(3);
+    fuel_figures.advance();
     fuel_figures.speed(30);
     fuel_figures.mpg(35.9);
 
-    fuel_figures.advance()?;
+    fuel_figures.advance();
     fuel_figures.speed(55);
     fuel_figures.mpg(49.0);
 
-    fuel_figures.advance()?;
+    fuel_figures.advance();
     fuel_figures.speed(75);
     fuel_figures.mpg(40.0);
 
-    car = fuel_figures.parent()?;
-    performance_figures = car.performance_figures_encoder(2, performance_figures);
-    performance_figures.advance()?;
+    drop(fuel_figures);
+    let mut performance_figures = car.performance_figures_encoder(2);
+    performance_figures.advance();
     performance_figures.octane_rating(95);
 
-    acceleration = performance_figures.acceleration_encoder(3, acceleration);
-    acceleration.advance()?;
+    let mut acceleration = performance_figures.acceleration_encoder(3);
+    acceleration.advance();
     acceleration.mph(30);
     acceleration.seconds(4.0);
 
-    acceleration.advance()?;
+    acceleration.advance();
     acceleration.mph(60);
     acceleration.seconds(7.5);
 
-    acceleration.advance()?;
+    acceleration.advance();
     acceleration.mph(100);
     acceleration.seconds(12.2);
 
-    performance_figures = acceleration.parent()?;
-    performance_figures.advance()?;
+    drop(acceleration);
+    performance_figures.advance();
     performance_figures.octane_rating(99);
 
-    acceleration = performance_figures.acceleration_encoder(3, acceleration);
-    acceleration.advance()?;
+    let mut acceleration = performance_figures.acceleration_encoder(3);
+    acceleration.advance();
     acceleration.mph(30);
     acceleration.seconds(3.8);
 
-    acceleration.advance()?;
+    acceleration.advance();
     acceleration.mph(60);
     acceleration.seconds(7.1);
 
-    acceleration.advance()?;
+    acceleration.advance();
     acceleration.mph(100);
     acceleration.seconds(11.8);
 
-    performance_figures = acceleration.parent()?;
-    car = performance_figures.parent()?;
+    drop(acceleration);
+    drop(performance_figures);
 
     car.manufacturer(MANUFACTURER);
     car.model(MODEL);
 
-    Ok(car.encoded_length())
+    car.encoded_length()
 }
 
 pub fn car_decode_benchmark(c: &mut Criterion) {
     let mut state = State {
         buffer: vec![0u8; 1024],
     };
-    let encoded_len = encode(&mut state).unwrap();
+    let encoded_len = encode(&mut state);
 
     c.bench_function("decode car", |b| {
         b.iter(|| {
-            let decoded_len = decode(black_box(&state)).unwrap();
+            let decoded_len = decode(black_box(&state));
             assert_eq!(encoded_len, decoded_len);
         })
     });
 }
 
-fn decode(state: &State) -> SbeResult<usize> {
+fn decode(state: &State) -> usize {
     let mut car = CarDecoder::default();
 
     let buf = ReadBuf::new(state.buffer.as_slice());
-    let header = MessageHeaderDecoder::default().wrap(buf, 0);
+    let header = MessageHeaderDecoder::wrap(&buf, 0);
     car = car.header(header, 0);
 
     // Car...
@@ -154,41 +151,41 @@ fn decode(state: &State) -> SbeResult<usize> {
     extras.get_sports_pack();
     extras.get_sun_roof();
 
-    let mut engine = car.engine_decoder();
+    let engine = car.engine_decoder();
     engine.capacity();
     engine.num_cylinders();
     engine.max_rpm();
     engine.manufacturer_code();
     engine.fuel();
 
-    car = engine.parent()?;
+    drop(engine);
     let mut fuel_figures = car.fuel_figures_decoder();
 
-    while let Ok(Some(_)) = fuel_figures.advance() {
+    while let Some(_) = fuel_figures.advance() {
         fuel_figures.speed();
         fuel_figures.mpg();
     }
 
-    car = fuel_figures.parent()?;
+    drop(fuel_figures);
     let mut performance_figures = car.performance_figures_decoder();
 
-    while let Ok(Some(_)) = performance_figures.advance() {
+    while let Some(_) = performance_figures.advance() {
         performance_figures.octane_rating();
         let mut acceleration = performance_figures.acceleration_decoder();
-        while let Ok(Some(_)) = acceleration.advance() {
+        while let Some(_) = acceleration.advance() {
             acceleration.mph();
             acceleration.seconds();
         }
-        performance_figures = acceleration.parent()?;
+        drop(acceleration);
     }
 
-    car = performance_figures.parent()?;
+    drop(performance_figures);
     let coord = car.manufacturer_decoder();
     car.manufacturer_slice(coord);
     let coord = car.model_decoder();
     car.model_slice(coord);
 
-    Ok(car.encoded_length())
+    car.encoded_length()
 }
 
 criterion_group!(benches, car_encode_benchmark, car_decode_benchmark);
