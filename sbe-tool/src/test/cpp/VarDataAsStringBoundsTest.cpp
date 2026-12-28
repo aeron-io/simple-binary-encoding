@@ -61,6 +61,17 @@ TEST_F(VarDataAsStringBoundsTest, shouldRejectLengthPastBufferEndBeforeCopying)
     EXPECT_THROW(out << display, std::runtime_error);
 }
 
+TEST_F(VarDataAsStringBoundsTest, shouldRejectBufferLengthEndingInLengthPrefix)
+{
+    WireBuffer buffer = prefix();
+    buffer.u32(3).bytes("abc");
+
+    Versioned decoder;
+    decoder.wrapForDecode(buffer.data(), 0, Versioned::sbeBlockLength(), 1, buffer.size() - 5);
+    (void)decoder.entries();
+    EXPECT_THROW((void)decoder.getPayloadAsString(), std::runtime_error);
+}
+
 TEST_F(VarDataAsStringBoundsTest, shouldDecodeVarDataEndingAtBufferEnd)
 {
     WireBuffer buffer = prefix();
