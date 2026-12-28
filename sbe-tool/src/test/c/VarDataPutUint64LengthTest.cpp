@@ -65,6 +65,26 @@ TEST_F(CVarDataPutUint64LengthTest, shouldRejectLengthOneByteOverBufferEnd)
     EXPECT_EQ(errno, E100);
 }
 
+TEST_F(CVarDataPutUint64LengthTest, shouldRejectBufferTruncatedInLengthPrefix)
+{
+    std::vector<char> buffer(TEXT_OFFSET - 1);
+
+    EXPECT_EQ(uint64_length_uint64Lengths_put_text(encode(buffer), "", 0), nullptr);
+    EXPECT_EQ(errno, E100);
+}
+
+#if defined(SBE_NO_BOUNDS_CHECK)
+TEST_F(CVarDataPutUint64LengthTest, shouldRejectPositionThatWrapsWhenLengthPrefixIsAdded)
+{
+    std::vector<char> buffer(TEXT_OFFSET + 3);
+    uint64_length_uint64Lengths *encoder = encode(buffer);
+
+    ASSERT_TRUE(uint64_length_uint64Lengths_set_sbe_position(encoder, UINT64_MAX - 1));
+    EXPECT_EQ(uint64_length_uint64Lengths_put_text(encoder, "", 0), nullptr);
+    EXPECT_EQ(errno, E100);
+}
+#endif
+
 TEST_F(CVarDataPutUint64LengthTest, shouldPutVarDataEndingAtBufferEnd)
 {
     std::vector<char> buffer(TEXT_OFFSET + 3);

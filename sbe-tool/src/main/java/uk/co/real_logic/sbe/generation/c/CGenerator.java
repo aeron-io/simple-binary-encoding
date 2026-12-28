@@ -629,13 +629,19 @@ public class CGenerator implements CodeGenerator
                 "    uint64_t length_of_length_field = %2$d;\n" +
                 "    uint64_t length_position = %5$s_sbe_position(codec);\n" +
                 "    %3$s length_field_value = %4$s(length);\n" +
+                "    if ((length_position > codec->buffer_length) ||\n" +
+                "        ((codec->buffer_length - length_position) < length_of_length_field))\n" +
+                "    {\n" +
+                "        errno = E100;\n" +
+                "        return NULL;\n" +
+                "    }\n\n" +
                 "    if (!%5$s_set_sbe_position(codec, length_position + length_of_length_field))\n" +
                 "    {\n" +
                 "        return NULL;\n" +
                 "    }\n\n" +
                 "    memcpy(codec->buffer + length_position, &length_field_value, sizeof(%3$s));\n" +
                 "    uint64_t pos = %5$s_sbe_position(codec);\n\n" +
-                "    if (SBE_BOUNDS_CHECK_EXPECT((length > (codec->buffer_length - pos)), false))\n" +
+                "    if (length > (codec->buffer_length - pos))\n" +
                 "    {\n" +
                 "        errno = E100;\n" +
                 "        return NULL;\n" +
