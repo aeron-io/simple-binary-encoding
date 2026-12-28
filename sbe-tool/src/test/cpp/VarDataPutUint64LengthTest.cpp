@@ -62,6 +62,27 @@ TEST_F(VarDataPutUint64LengthTest, shouldRejectLengthOneByteOverBufferEnd)
     EXPECT_THROW(encode(buffer).putText("abcd", 4), std::runtime_error);
 }
 
+TEST_F(VarDataPutUint64LengthTest, shouldRejectBufferTruncatedInLengthPrefix)
+{
+    std::vector<char> buffer(TEXT_OFFSET - 1);
+
+    EXPECT_THROW(encode(buffer).putText("", 0), std::runtime_error);
+}
+
+TEST_F(VarDataPutUint64LengthTest, shouldRejectPositionThatWrapsWhenLengthPrefixIsAdded)
+{
+    std::vector<char> buffer(TEXT_OFFSET + 3);
+    Uint64Lengths &encoder = encode(buffer);
+
+    // with bounds checks on, setting the position is what throws
+    EXPECT_THROW(
+        {
+            encoder.sbePosition(std::numeric_limits<std::uint64_t>::max() - 1);
+            encoder.putText("", 0);
+        },
+        std::runtime_error);
+}
+
 TEST_F(VarDataPutUint64LengthTest, shouldPutVarDataEndingAtBufferEnd)
 {
     std::vector<char> buffer(TEXT_OFFSET + 3);
