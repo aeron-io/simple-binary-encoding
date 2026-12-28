@@ -649,14 +649,13 @@ public class CGenerator implements CodeGenerator
     /*
      * Advance the position past var data of the given length starting at pos. The check is a subtraction because
      * pos + length can wrap for a 64-bit length, and pos is tested against buffer_length first because
-     * buffer_length - pos would itself wrap when pos is past the end.
+     * buffer_length - pos would itself wrap when pos is past the end. The check stays on with SBE_NO_BOUNDS_CHECK.
      */
     private static String generateDataPositionAdvance(
         final String structName, final String lengthName, final String failure)
     {
         return
-            "    if (SBE_BOUNDS_CHECK_EXPECT(\n" +
-            "        ((pos > codec->buffer_length) || (" + lengthName + " > (codec->buffer_length - pos))), false))\n" +
+            "    if ((pos > codec->buffer_length) || (" + lengthName + " > (codec->buffer_length - pos)))\n" +
             "    {\n" +
             "        errno = E100;\n" +
             "        " + failure + "\n" +
