@@ -301,7 +301,7 @@ public class CGenerator implements CodeGenerator
             "    return codec;\n" +
             "}\n",
             groupName, dimensionsStructName, dimensionHeaderLength,
-            generateBlockLengthCheck(fields, "codec->block_length", "codec->count > 0", "E108")));
+            generateBlockLengthCheck(fields, "codec->block_length", "codec->count > 0", "E111")));
 
         final long minCount = numInGroupToken.encoding().applicableMinValue().longValue();
         final String minCheck = minCount > 0 ? "count < " + minCount + " || " : "";
@@ -1171,7 +1171,8 @@ public class CGenerator implements CodeGenerator
             "#define E107 -50107 // BUF_SHORT_FLYWEIGHT\n" +
             "#define E108 -50108 // BUF_SHORT_NXT_GRP_IND\n" +
             "#define E109 -50109 // STR_TOO_LONG_FOR_LEN_TYP\n" +
-            "#define E110 -50110 // CNT_OUT_RANGE\n\n" +
+            "#define E110 -50110 // CNT_OUT_RANGE\n" +
+            "#define E111 -50111 // GRP_BLOCK_LEN_SHORT\n\n" +
 
             "#ifndef SBE_STRERROR_DEFINED\n" +
             "#define SBE_STRERROR_DEFINED\n" +
@@ -1197,6 +1198,8 @@ public class CGenerator implements CodeGenerator
             "            return \"std::string too long for length type\";\n" +
             "        case E110:\n" +
             "            return \"count outside of allowed range\";\n" +
+            "        case E111:\n" +
+            "            return \"blockLength too short for group\";\n" +
             "        default:\n" +
             "            return \"unknown error\";\n" +
             "    }\n" +
@@ -2128,10 +2131,12 @@ public class CGenerator implements CodeGenerator
             return "";
         }
 
+        // The group check, which has a condition, stays on with SBE_NO_BOUNDS_CHECK.
         final String tooShort = "(" + blockLengthName + " < " + minBlockLength + ")";
         return
-            "    if (SBE_BOUNDS_CHECK_EXPECT(" +
-            (null == condition ? tooShort : "(" + tooShort + " && (" + condition + "))") + ", false))\n" +
+            (null == condition ?
+            "    if (SBE_BOUNDS_CHECK_EXPECT(" + tooShort + ", false))\n" :
+            "    if (" + tooShort + " && (" + condition + "))\n") +
             "    {\n" +
             "        errno = " + errorCode + ";\n" +
             "        return NULL;\n" +

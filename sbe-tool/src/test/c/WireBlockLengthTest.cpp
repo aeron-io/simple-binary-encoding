@@ -28,6 +28,8 @@ static WireBuffer versionedBlockV1()
     return buffer;
 }
 
+// The message blockLength check is a bounds check, the group one below is not.
+#if !defined(SBE_NO_BOUNDS_CHECK)
 TEST(CWireBlockLengthTest, shouldRejectMessageBlockLengthZeroWithTruncatedBuffer)
 {
     WireBuffer buffer;
@@ -52,6 +54,8 @@ TEST(CWireBlockLengthTest, shouldRejectMessageBlockLengthShorterThanActingVersio
     EXPECT_EQ(wire_bounds_test_versioned_wrap_for_decode(&decoder, buffer.data(), 0, 16, 1, buffer.size()), nullptr);
     EXPECT_NE(wire_bounds_test_versioned_wrap_for_decode(&decoder, buffer.data(), 0, 24, 1, buffer.size()), nullptr);
 }
+
+#endif
 
 TEST(CWireBlockLengthTest, shouldDecodeOlderVersionWithShorterBlocks)
 {
@@ -89,7 +93,7 @@ TEST(CWireBlockLengthTest, shouldRejectGroupBlockLengthZero)
     ASSERT_NE(wire_bounds_test_versioned_wrap_for_decode(&decoder, buffer.data(), 0, 24, 1, buffer.size()), nullptr);
     errno = 0;
     EXPECT_EQ(wire_bounds_test_versioned_get_entries(&decoder, &entries), nullptr);
-    EXPECT_EQ(errno, E108);
+    EXPECT_EQ(errno, E111);
 }
 
 TEST(CWireBlockLengthTest, shouldAcceptEmptyGroupWithBlockLengthZero)
