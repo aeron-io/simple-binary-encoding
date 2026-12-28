@@ -1307,13 +1307,14 @@ public class CppGenerator implements CodeGenerator
     }
 
     /*
-     * Advance the position past var data of dataLength bytes starting at pos, which must not lie past the end of
-     * the buffer. The check is a subtraction because pos + dataLength can wrap for a 64-bit length.
+     * Advance the position past var data of dataLength bytes starting at pos. The check is a subtraction because
+     * pos + dataLength can wrap for a 64-bit length, and it stays on with SBE_NO_BOUNDS_CHECK, where pos can already
+     * be past the end of the buffer.
      */
     private static String generateDataPositionAdvance(final String indent)
     {
         return
-            indent + "        if (SBE_BOUNDS_CHECK_EXPECT((dataLength > (m_bufferLength - pos)), false))\n" +
+            indent + "        if ((pos > m_bufferLength) || (dataLength > (m_bufferLength - pos)))\n" +
             indent + "        {\n" +
             indent + "            throw std::runtime_error(\"buffer too short for data [E100]\");\n" +
             indent + "        }\n" +

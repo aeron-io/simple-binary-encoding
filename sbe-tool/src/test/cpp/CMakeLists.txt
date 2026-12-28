@@ -118,6 +118,7 @@ target_compile_definitions(FieldAccessOrderCheckTest PRIVATE SBE_ENABLE_PRECEDEN
 sbe_test(VersionedMessageTest codecs)
 sbe_test(Uint64LengthTest codecs)
 sbe_test(VarDataUint64LengthTest codecs)
+sbe_test(VarDataUint64LengthNoBoundsCheckTest codecs)
 
 # OtfMessageEncoderTest lives in the otf/ subdirectory and provides its own main() that takes the
 # IR file path as argv[1]; it is handed the generated code-generation-schema IR.

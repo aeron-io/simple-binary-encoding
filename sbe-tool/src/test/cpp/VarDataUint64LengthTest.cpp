@@ -47,6 +47,22 @@ TEST_F(VarDataUint64LengthTest, shouldRejectLengthThatWrapsPosition)
     EXPECT_THROW((void)decode(buffer).skipPayload(), std::runtime_error);
 }
 
+TEST_F(VarDataUint64LengthTest, shouldRejectBufferLengthEndingInLengthPrefix)
+{
+    WireBuffer buffer;
+    buffer.u32(1).u64(4).bytes("abcd");
+    const std::uint64_t bufferLength = 8;
+    char dst[16];
+
+    WideLength decoder;
+    decoder.wrapForDecode(buffer.data(), 0, WideLength::sbeBlockLength(), 0, bufferLength);
+    EXPECT_THROW((void)decoder.getPayload(dst, sizeof(dst)), std::runtime_error);
+    decoder.wrapForDecode(buffer.data(), 0, WideLength::sbeBlockLength(), 0, bufferLength);
+    EXPECT_THROW((void)decoder.payload(), std::runtime_error);
+    decoder.wrapForDecode(buffer.data(), 0, WideLength::sbeBlockLength(), 0, bufferLength);
+    EXPECT_THROW((void)decoder.skipPayload(), std::runtime_error);
+}
+
 TEST_F(VarDataUint64LengthTest, shouldDecodeVarDataEndingAtBufferEnd)
 {
     WireBuffer buffer;
