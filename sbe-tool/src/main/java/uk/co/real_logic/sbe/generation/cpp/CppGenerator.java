@@ -1080,13 +1080,14 @@ public class CppGenerator implements CodeGenerator
 
     /*
      * The length prefix of var data must fit in the buffer before it is read, otherwise the read itself is past the
-     * end of the buffer whatever the length turns out to be.
+     * end of the buffer whatever the length turns out to be. The check stays on with SBE_NO_BOUNDS_CHECK,
+     * where the position can be anything, so it is a subtraction that cannot wrap.
      */
     private static String generateLengthPrefixCheck(final String indent, final int lengthOfLengthField)
     {
         return
-            indent + "        if (SBE_BOUNDS_CHECK_EXPECT(((sbePosition() + " + lengthOfLengthField +
-            ") > m_bufferLength), false))\n" +
+            indent + "        if ((sbePosition() > m_bufferLength) || ((m_bufferLength - sbePosition()) < " +
+            lengthOfLengthField + "))\n" +
             indent + "        {\n" +
             indent + "            throw std::runtime_error(\"buffer too short for length [E100]\");\n" +
             indent + "        }\n";
@@ -1195,6 +1196,7 @@ public class CppGenerator implements CodeGenerator
                 "%6$s" +
                 indent + "        std::uint64_t lengthOfLengthField = %3$d;\n" +
                 indent + "        std::uint64_t lengthPosition = sbePosition();\n" +
+                generateLengthPrefixCheck(indent, lengthOfLengthField) +
                 indent + "        sbePosition(lengthPosition + lengthOfLengthField);\n" +
                 indent + "        %5$s lengthFieldValue;\n" +
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +
@@ -1243,6 +1245,7 @@ public class CppGenerator implements CodeGenerator
                 "%6$s" +
                 indent + "        std::uint64_t lengthOfLengthField = %3$d;\n" +
                 indent + "        std::uint64_t lengthPosition = sbePosition();\n" +
+                generateLengthPrefixCheck(indent, lengthOfLengthField) +
                 indent + "        sbePosition(lengthPosition + lengthOfLengthField);\n" +
                 indent + "        %5$s lengthFieldValue;\n" +
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +
@@ -1269,6 +1272,7 @@ public class CppGenerator implements CodeGenerator
                 "%6$s" +
                 indent + "        std::uint64_t lengthOfLengthField = %3$d;\n" +
                 indent + "        std::uint64_t lengthPosition = sbePosition();\n" +
+                generateLengthPrefixCheck(indent, lengthOfLengthField) +
                 indent + "        sbePosition(lengthPosition + lengthOfLengthField);\n" +
                 indent + "        %5$s lengthFieldValue;\n" +
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +

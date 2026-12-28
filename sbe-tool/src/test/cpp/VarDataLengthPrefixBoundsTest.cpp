@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include <cstdint>
+#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -55,6 +57,22 @@ TEST_F(VarDataLengthPrefixBoundsTest, shouldRejectBufferTruncatedInLengthPrefix)
     EXPECT_THROW((void)decode(buffer).payload(), std::runtime_error);
     EXPECT_THROW((void)decode(buffer).getPayload(dst, sizeof(dst)), std::runtime_error);
     EXPECT_THROW((void)decode(buffer).getPayloadAsString(), std::runtime_error);
+}
+
+TEST_F(VarDataLengthPrefixBoundsTest, shouldRejectPositionThatWrapsWhenLengthPrefixIsAdded)
+{
+    WireBuffer buffer = prefix();
+    buffer.u32(3).bytes("abc");
+    const std::uint64_t position = std::numeric_limits<std::uint64_t>::max() - 1;
+    char dst[16];
+
+    Versioned &decoder = decode(buffer);
+    // with bounds checks on, setting the position is what throws
+    EXPECT_THROW({ decoder.sbePosition(position); (void)decoder.payloadLength(); }, std::runtime_error);
+    EXPECT_THROW({ decoder.sbePosition(position); (void)decoder.skipPayload(); }, std::runtime_error);
+    EXPECT_THROW({ decoder.sbePosition(position); (void)decoder.payload(); }, std::runtime_error);
+    EXPECT_THROW({ decoder.sbePosition(position); (void)decoder.getPayload(dst, sizeof(dst)); }, std::runtime_error);
+    EXPECT_THROW({ decoder.sbePosition(position); (void)decoder.getPayloadAsString(); }, std::runtime_error);
 }
 
 TEST_F(VarDataLengthPrefixBoundsTest, shouldDecodeVarDataEndingAtBufferEnd)
