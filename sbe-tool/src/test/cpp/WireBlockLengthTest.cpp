@@ -30,6 +30,8 @@ static WireBuffer versionedBlockV1()
     return buffer;
 }
 
+// The message blockLength check is a bounds check, the group one below is not.
+#if !defined(SBE_NO_BOUNDS_CHECK)
 TEST(WireBlockLengthTest, shouldRejectMessageBlockLengthZeroWithTruncatedBuffer)
 {
     WireBuffer buffer;
@@ -52,6 +54,8 @@ TEST(WireBlockLengthTest, shouldRejectMessageBlockLengthShorterThanActingVersion
     EXPECT_THROW(decoder.wrapForDecode(buffer.data(), 0, 16, 1, buffer.size()), std::runtime_error);
     EXPECT_NO_THROW(decoder.wrapForDecode(buffer.data(), 0, 24, 1, buffer.size()));
 }
+
+#endif
 
 TEST(WireBlockLengthTest, shouldDecodeOlderVersionWithShorterBlocks)
 {
@@ -91,7 +95,7 @@ TEST(WireBlockLengthTest, shouldRejectGroupBlockLengthZero)
             }
             catch (const std::runtime_error &e)
             {
-                EXPECT_THAT(e.what(), HasSubstr("E108"));
+                EXPECT_THAT(e.what(), HasSubstr("E111"));
                 throw;
             }
         },

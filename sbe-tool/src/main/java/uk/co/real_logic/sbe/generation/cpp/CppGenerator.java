@@ -766,13 +766,13 @@ public class CppGenerator implements CodeGenerator
             indent + "        m_codecStatePtr = codecState;\n" +
             "#endif\n";
 
+        // The check stays on with SBE_NO_BOUNDS_CHECK.
         final String minBlockLength = Generators.minBlockLengthExpression(fields, "actingVersion");
         final String blockLengthCheck = null == minBlockLength ?
             "" :
-            indent + "        if (SBE_BOUNDS_CHECK_EXPECT(\n" +
-            indent + "            ((m_blockLength < " + minBlockLength + ") && (m_count > 0)), false))\n" +
+            indent + "        if ((m_blockLength < " + minBlockLength + ") && (m_count > 0))\n" +
             indent + "        {\n" +
-            indent + "            throw std::runtime_error(\"blockLength too short for group [E108]\");\n" +
+            indent + "            throw std::runtime_error(\"blockLength too short for group [E111]\");\n" +
             indent + "        }\n";
 
         new Formatter(sb).format(
