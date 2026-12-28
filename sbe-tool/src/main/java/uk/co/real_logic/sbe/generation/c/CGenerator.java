@@ -548,8 +548,8 @@ public class CGenerator implements CodeGenerator
                 "    struct %6$s *const codec)\n" +
                 "{\n" +
                 "%2$s" +
-                "    if (SBE_BOUNDS_CHECK_EXPECT(\n" +
-                "        ((%6$s_sbe_position(codec) + %3$d) > codec->buffer_length), false))\n" +
+                "    if ((%6$s_sbe_position(codec) > codec->buffer_length) ||\n" +
+                "        ((codec->buffer_length - %6$s_sbe_position(codec)) < %3$d))\n" +
                 "    {\n" +
                 "        errno = E100;\n" +
                 "        return NULL;\n" +
@@ -580,6 +580,12 @@ public class CGenerator implements CodeGenerator
                 "%2$s" +
                 "    uint64_t length_of_length_field = %3$d;\n" +
                 "    uint64_t length_position = %6$s_sbe_position(codec);\n" +
+                "    if ((length_position > codec->buffer_length) ||\n" +
+                "        ((codec->buffer_length - length_position) < length_of_length_field))\n" +
+                "    {\n" +
+                "        errno = E100;\n" +
+                "        return 0;\n" +
+                "    }\n\n" +
                 "    if (!%6$s_set_sbe_position(codec, length_position + length_of_length_field))\n" +
                 "    {\n" +
                 "        return 0;\n" +
@@ -608,6 +614,13 @@ public class CGenerator implements CodeGenerator
                 "    struct %5$s *const codec)\n" +
                 "{\n" +
                 "%2$s" +
+                "    if ((%5$s_sbe_position(codec) > codec->buffer_length) ||\n" +
+                "        ((codec->buffer_length - %5$s_sbe_position(codec)) < %3$d))\n" +
+                "    {\n" +
+                "        errno = E100;\n" +
+                "        struct %6$s_string_view ret = {NULL, 0};\n" +
+                "        return ret;\n" +
+                "    }\n\n" +
                 "    %4$s length_field_value = %5$s_%1$s_length(codec);\n" +
                 "    const char *field_ptr = codec->buffer + %5$s_sbe_position(codec) + %3$d;\n" +
                 "    if (!%5$s_set_sbe_position(\n" +
@@ -721,7 +734,8 @@ public class CGenerator implements CodeGenerator
             "    const struct %5$s *const codec)\n" +
             "{\n" +
             "%2$s" +
-            "    if (SBE_BOUNDS_CHECK_EXPECT(((%5$s_sbe_position(codec) + %6$d) > codec->buffer_length), false))\n" +
+            "    if ((%5$s_sbe_position(codec) > codec->buffer_length) ||\n" +
+            "        ((codec->buffer_length - %5$s_sbe_position(codec)) < %6$d))\n" +
             "    {\n" +
             "        errno = E100;\n" +
             "        return 0;\n" +

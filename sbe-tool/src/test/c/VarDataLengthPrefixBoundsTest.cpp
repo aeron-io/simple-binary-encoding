@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 #include <cerrno>
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 
@@ -64,6 +65,23 @@ TEST_F(CVarDataLengthPrefixBoundsTest, shouldRejectBufferTruncatedInLengthPrefix
     EXPECT_EQ(wire_bounds_test_versioned_get_payload_as_string_view(decode(buffer)).data, nullptr);
     EXPECT_EQ(errno, E100);
 }
+
+#if defined(SBE_NO_BOUNDS_CHECK)
+TEST_F(CVarDataLengthPrefixBoundsTest, shouldRejectPositionThatWrapsWhenLengthPrefixIsAdded)
+{
+    WireBuffer buffer = prefix();
+    buffer.u32(3).bytes("abc");
+    char dst[16];
+
+    wire_bounds_test_versioned *decoder = decode(buffer);
+    ASSERT_TRUE(wire_bounds_test_versioned_set_sbe_position(decoder, UINT64_MAX - 1));
+    EXPECT_EQ(wire_bounds_test_versioned_payload_length(decoder), 0u);
+    EXPECT_EQ(errno, E100);
+    EXPECT_EQ(wire_bounds_test_versioned_payload(decoder), nullptr);
+    EXPECT_EQ(wire_bounds_test_versioned_get_payload(decoder, dst, sizeof(dst)), 0u);
+    EXPECT_EQ(wire_bounds_test_versioned_get_payload_as_string_view(decoder).data, nullptr);
+}
+#endif
 
 TEST_F(CVarDataLengthPrefixBoundsTest, shouldDecodeVarDataEndingAtBufferEnd)
 {
