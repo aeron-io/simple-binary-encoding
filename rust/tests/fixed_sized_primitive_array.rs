@@ -5,9 +5,10 @@ use fixed_sized_primitive_array::{
 };
 
 fn create_encoder(buffer: &mut [u8]) -> DemoEncoder<'_> {
-    let encoder = DemoEncoder::default().wrap(WriteBuf::new(buffer), ENCODED_LENGTH);
-    let mut header = encoder.header(0);
-    header.parent().unwrap()
+    let mut encoder = DemoEncoder::default().wrap(WriteBuf::new(buffer), ENCODED_LENGTH);
+    let header = encoder.header(0);
+    drop(header);
+    encoder
 }
 
 #[test]
@@ -81,7 +82,7 @@ fn test_encode_then_decode_u8_slice() {
 
                 // decode...
                 let buf = ReadBuf::new(buffer.as_slice());
-                let header = MessageHeaderDecoder::default().wrap(buf, 0);
+                let header = MessageHeaderDecoder::wrap(&buf, 0);
 
                 let decoder = DemoDecoder::default().header(header, 0);
                 let decoded = decode_func(&decoder);
@@ -302,7 +303,7 @@ fn test_encode_then_decode_non_u8_signed_primitive_slice() {
 
                 // decode...
                 let buf = ReadBuf::new(buffer.as_slice());
-                let header = MessageHeaderDecoder::default().wrap(buf, 0);
+                let header = MessageHeaderDecoder::wrap(&buf, 0);
 
                 let decoder = DemoDecoder::default().header(header, 0);
                 let decoded = decode_func(&decoder);
@@ -511,7 +512,7 @@ fn test_encode_then_decode_non_u8_unsigned_primitive_slice() {
 
                 // decode...
                 let buf = ReadBuf::new(buffer.as_slice());
-                let header = MessageHeaderDecoder::default().wrap(buf, 0);
+                let header = MessageHeaderDecoder::wrap(&buf, 0);
 
                 let decoder = DemoDecoder::default().header(header, 0);
                 let decoded = decode_func(&decoder);
@@ -639,7 +640,7 @@ fn test_encode_then_decode_u8_slice_padded() {
 
                 // decode...
                 let buf = ReadBuf::new(buffer.as_slice());
-                let header = MessageHeaderDecoder::default().wrap(buf, 0);
+                let header = MessageHeaderDecoder::wrap(&buf, 0);
 
                 let decoder = DemoDecoder::default().header(header, 0);
                 let decoded = decode_func(&decoder);
@@ -857,7 +858,7 @@ fn test_encode_then_decode_non_u8_signed_primitive_slice_padded() {
 
                 // decode...
                 let buf = ReadBuf::new(buffer.as_slice());
-                let header = MessageHeaderDecoder::default().wrap(buf, 0);
+                let header = MessageHeaderDecoder::wrap(&buf, 0);
 
                 let decoder = DemoDecoder::default().header(header, 0);
                 let decoded = decode_func(&decoder);
@@ -1060,7 +1061,7 @@ fn test_encode_then_decode_non_u8_unsigned_primitive_slice_padded() {
 
                 // decode...
                 let buf = ReadBuf::new(buffer.as_slice());
-                let header = MessageHeaderDecoder::default().wrap(buf, 0);
+                let header = MessageHeaderDecoder::wrap(&buf, 0);
 
                 let decoder = DemoDecoder::default().header(header, 0);
                 let decoded = decode_func(&decoder);
