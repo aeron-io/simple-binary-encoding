@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="var.data.max.length"
+                   id="922"
+                   version="0"
+                   semanticVersion="1"
+                   description="Var data lengths above the maxValue of their length type"
+                   byteOrder="littleEndian">
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+        </composite>
+        <composite name="defaultMaxEncoding">
+            <type name="length" primitiveType="uint8"/>
+            <type name="varData" primitiveType="uint8" length="0" characterEncoding="US-ASCII"/>
+        </composite>
+        <composite name="schemaMaxEncoding">
+            <type name="length" primitiveType="uint8" maxValue="10"/>
+            <type name="varData" primitiveType="uint8" length="0" characterEncoding="US-ASCII"/>
+        </composite>
+    </types>
+    <sbe:message name="DefaultMax" id="1">
+        <field name="a" id="1" type="uint32"/>
+        <data name="payload" id="20" type="defaultMaxEncoding"/>
+    </sbe:message>
+    <sbe:message name="SchemaMax" id="2">
+        <field name="a" id="1" type="uint32"/>
+        <data name="payload" id="20" type="schemaMaxEncoding"/>
+    </sbe:message>
+</sbe:messageSchema>
