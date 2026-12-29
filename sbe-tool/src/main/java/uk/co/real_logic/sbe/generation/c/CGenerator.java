@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2025 Real Logic Limited.
+ * Copyright 2013-2026 Real Logic Limited.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -548,6 +548,12 @@ public class CGenerator implements CodeGenerator
                 "    struct %6$s *const codec)\n" +
                 "{\n" +
                 "%2$s" +
+                "    if ((%6$s_sbe_position(codec) > codec->buffer_length) ||\n" +
+                "        ((codec->buffer_length - %6$s_sbe_position(codec)) < %3$d))\n" +
+                "    {\n" +
+                "        errno = E100;\n" +
+                "        return NULL;\n" +
+                "    }\n\n" +
                 "    %4$s length_field_value;\n" +
                 "    memcpy(&length_field_value, codec->buffer + %6$s_sbe_position(codec), sizeof(%4$s));\n" +
                 "    const char *field_ptr = (codec->buffer + %6$s_sbe_position(codec) + %3$d);\n\n" +
@@ -574,6 +580,12 @@ public class CGenerator implements CodeGenerator
                 "%2$s" +
                 "    uint64_t length_of_length_field = %3$d;\n" +
                 "    uint64_t length_position = %6$s_sbe_position(codec);\n" +
+                "    if ((length_position > codec->buffer_length) ||\n" +
+                "        ((codec->buffer_length - length_position) < length_of_length_field))\n" +
+                "    {\n" +
+                "        errno = E100;\n" +
+                "        return 0;\n" +
+                "    }\n\n" +
                 "    if (!%6$s_set_sbe_position(codec, length_position + length_of_length_field))\n" +
                 "    {\n" +
                 "        return 0;\n" +
@@ -602,6 +614,13 @@ public class CGenerator implements CodeGenerator
                 "    struct %5$s *const codec)\n" +
                 "{\n" +
                 "%2$s" +
+                "    if ((%5$s_sbe_position(codec) > codec->buffer_length) ||\n" +
+                "        ((codec->buffer_length - %5$s_sbe_position(codec)) < %3$d))\n" +
+                "    {\n" +
+                "        errno = E100;\n" +
+                "        struct %6$s_string_view ret = {NULL, 0};\n" +
+                "        return ret;\n" +
+                "    }\n\n" +
                 "    %4$s length_field_value = %5$s_%1$s_length(codec);\n" +
                 "    const char *field_ptr = codec->buffer + %5$s_sbe_position(codec) + %3$d;\n" +
                 "    if (!%5$s_set_sbe_position(\n" +
@@ -715,6 +734,12 @@ public class CGenerator implements CodeGenerator
             "    const struct %5$s *const codec)\n" +
             "{\n" +
             "%2$s" +
+            "    if ((%5$s_sbe_position(codec) > codec->buffer_length) ||\n" +
+            "        ((codec->buffer_length - %5$s_sbe_position(codec)) < %6$d))\n" +
+            "    {\n" +
+            "        errno = E100;\n" +
+            "        return 0;\n" +
+            "    }\n\n" +
             "    %4$s length;\n" +
             "    memcpy(&length, codec->buffer + %5$s_sbe_position(codec), sizeof(%4$s));\n\n" +
             "    return %3$s(length);\n" +
@@ -723,7 +748,8 @@ public class CGenerator implements CodeGenerator
             generateArrayFieldNotPresentCondition(token.version()),
             formatByteOrderEncoding(lengthToken.encoding().byteOrder(), lengthToken.encoding().primitiveType()),
             lengthCType,
-            structName));
+            structName,
+            sizeOfLengthField));
     }
 
     private void generateChoiceSet(final CharSequence[] scope, final List<Token> tokens) throws IOException
