@@ -2512,7 +2512,7 @@ public class JavaGenerator implements CodeGenerator
             out.append(
                 "/* Generated SBE (Simple Binary Encoding) message codecs.*/\n" +
                 "/**\n" +
-                " * ").append(ir.description()).append("\n")
+                " * ").append(escapeJavadoc(String.valueOf(ir.description()))).append("\n")
                 .append(
                 " */\n" +
                 "package ").append(ir.applicableNamespace()).append(";\n");
@@ -3359,7 +3359,7 @@ public class JavaGenerator implements CodeGenerator
                 indent + "        return \"%s\";\n" +
                 indent + "    }\n\n",
                 formattedPropertyName,
-                encoding.constValue());
+                escapeJavaStringLiteral(encoding.constValue().toString()));
         }
         else
         {
