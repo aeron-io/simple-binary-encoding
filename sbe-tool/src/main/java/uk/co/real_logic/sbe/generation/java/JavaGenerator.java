@@ -1471,7 +1471,7 @@ public class JavaGenerator implements CodeGenerator
             final CharSequence accessOrderListenerCall =
                 generateAccessOrderListenerCall(fieldPrecedenceModel, indent + "        ", token);
 
-            generateDataDecodeMethods(sb, token, propertyName, sizeOfLengthField, lengthType,
+            generateDataDecodeMethods(sb, token, propertyName, sizeOfLengthField, lengthEncoding,
                 byteOrderStr, characterEncoding, accessOrderListenerCall, indent);
 
             i += token.componentTokenCount();
@@ -1540,12 +1540,14 @@ public class JavaGenerator implements CodeGenerator
         final Token token,
         final String propertyName,
         final int sizeOfLengthField,
-        final PrimitiveType lengthType,
+        final Encoding lengthEncoding,
         final String byteOrderStr,
         final String characterEncoding,
         final CharSequence accessOrderListenerCall,
         final String indent)
     {
+        final PrimitiveType lengthType = lengthEncoding.primitiveType();
+
         new Formatter(sb).format("\n" +
             indent + "    public int skip%1$s()\n" +
             indent + "    {\n" +
@@ -1554,6 +1556,7 @@ public class JavaGenerator implements CodeGenerator
             indent + "        final int headerLength = %3$d;\n" +
             indent + "        final int limit = parentMessage.limit();\n" +
             indent + "        final int dataLength = %4$s%5$s;\n" +
+            generateMaxLengthCheck(lengthEncoding, indent) +
             indent + "        final int dataOffset = limit + headerLength;\n" +
             indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());\n" +
             indent + "        parentMessage.limit(dataOffset + dataLength);\n\n" +
@@ -1572,7 +1575,7 @@ public class JavaGenerator implements CodeGenerator
             propertyName,
             sizeOfLengthField,
             mutableBuffer,
-            lengthType,
+            lengthEncoding,
             byteOrderStr,
             accessOrderListenerCall,
             indent);
@@ -1583,7 +1586,7 @@ public class JavaGenerator implements CodeGenerator
             propertyName,
             sizeOfLengthField,
             "byte[]",
-            lengthType,
+            lengthEncoding,
             byteOrderStr,
             accessOrderListenerCall,
             indent);
@@ -1593,7 +1596,7 @@ public class JavaGenerator implements CodeGenerator
             token,
             propertyName,
             sizeOfLengthField,
-            lengthType,
+            lengthEncoding,
             byteOrderStr,
             accessOrderListenerCall,
             indent);
@@ -1608,6 +1611,7 @@ public class JavaGenerator implements CodeGenerator
                 indent + "        final int headerLength = %3$d;\n" +
                 indent + "        final int limit = parentMessage.limit();\n" +
                 indent + "        final int dataLength = %4$s%5$s;\n" +
+                generateMaxLengthCheck(lengthEncoding, indent) +
                 indent + "        final int dataOffset = limit + headerLength;\n" +
                 indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());\n" +
                 indent + "        parentMessage.limit(dataOffset + dataLength);\n\n" +
@@ -1638,6 +1642,7 @@ public class JavaGenerator implements CodeGenerator
                     indent + "        final int headerLength = %3$d;\n" +
                     indent + "        final int limit = parentMessage.limit();\n" +
                     indent + "        final int dataLength = %4$s%5$s;\n" +
+                    generateMaxLengthCheck(lengthEncoding, indent) +
                     indent + "        final int dataOffset = limit + headerLength;\n" +
                     indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, " +
                     "buffer.capacity());\n" +
@@ -1660,11 +1665,13 @@ public class JavaGenerator implements CodeGenerator
         final Token token,
         final String propertyName,
         final int sizeOfLengthField,
-        final PrimitiveType lengthType,
+        final Encoding lengthEncoding,
         final String byteOrderStr,
         final CharSequence accessOrderListenerCall,
         final String indent)
     {
+        final PrimitiveType lengthType = lengthEncoding.primitiveType();
+
         new Formatter(sb).format("\n" +
             indent + "    public void wrap%s(final %s wrapBuffer)\n" +
             indent + "    {\n" +
@@ -1673,6 +1680,7 @@ public class JavaGenerator implements CodeGenerator
             indent + "        final int headerLength = %d;\n" +
             indent + "        final int limit = parentMessage.limit();\n" +
             indent + "        final int dataLength = %s%s;\n" +
+            generateMaxLengthCheck(lengthEncoding, indent) +
             indent + "        final int dataOffset = limit + headerLength;\n" +
             indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());\n" +
             indent + "        parentMessage.limit(dataOffset + dataLength);\n" +
@@ -1837,11 +1845,13 @@ public class JavaGenerator implements CodeGenerator
         final String propertyName,
         final int sizeOfLengthField,
         final String exchangeType,
-        final PrimitiveType lengthType,
+        final Encoding lengthEncoding,
         final String byteOrderStr,
         final CharSequence accessOrderListenerCall,
         final String indent)
     {
+        final PrimitiveType lengthType = lengthEncoding.primitiveType();
+
         new Formatter(sb).format("\n" +
             indent + "    public int get%s(final %s dst, final int dstOffset, final int length)\n" +
             indent + "    {\n" +
@@ -1850,6 +1860,7 @@ public class JavaGenerator implements CodeGenerator
             indent + "        final int headerLength = %d;\n" +
             indent + "        final int limit = parentMessage.limit();\n" +
             indent + "        final int dataLength = %s%s;\n" +
+            generateMaxLengthCheck(lengthEncoding, indent) +
             indent + "        final int dataOffset = limit + headerLength;\n" +
             indent + "        java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());\n" +
             indent + "        final int bytesCopied = Math.min(length, dataLength);\n" +
@@ -1864,6 +1875,22 @@ public class JavaGenerator implements CodeGenerator
             sizeOfLengthField,
             PrimitiveType.UINT32 == lengthType ? "(int)" : "",
             generateGet(lengthType, "limit", byteOrderStr));
+    }
+
+    private static String generateMaxLengthCheck(final Encoding lengthEncoding, final String indent)
+    {
+        final long maxLength = lengthEncoding.applicableMaxValue().longValue();
+        if (maxLength >= Integer.MAX_VALUE)
+        {
+            return "";
+        }
+
+        return
+            indent + "        if (dataLength > " + maxLength + ")\n" +
+            indent + "        {\n" +
+            indent + "            throw new IndexOutOfBoundsException(" +
+            "\"length > maxValue for type: \" + dataLength);\n" +
+            indent + "        }\n\n";
     }
 
     private void generateDataTypedEncoder(

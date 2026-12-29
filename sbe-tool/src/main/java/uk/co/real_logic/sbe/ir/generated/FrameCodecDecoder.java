@@ -514,6 +514,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
@@ -531,6 +536,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
@@ -550,6 +560,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
@@ -569,6 +584,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
@@ -585,6 +605,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
@@ -681,6 +706,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
@@ -698,6 +728,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
@@ -717,6 +752,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
@@ -736,6 +776,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
@@ -752,6 +797,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
@@ -848,6 +898,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
@@ -865,6 +920,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
@@ -884,6 +944,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         final int bytesCopied = Math.min(length, dataLength);
@@ -903,6 +968,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
@@ -919,6 +989,11 @@ public final class FrameCodecDecoder
         final int headerLength = 2;
         final int limit = parentMessage.limit();
         final int dataLength = (buffer.getShort(limit, BYTE_ORDER) & 0xFFFF);
+        if (dataLength > 65534)
+        {
+            throw new IndexOutOfBoundsException("length > maxValue for type: " + dataLength);
+        }
+
         final int dataOffset = limit + headerLength;
         java.util.Objects.checkFromIndexSize(dataOffset, dataLength, buffer.capacity());
         parentMessage.limit(dataOffset + dataLength);
