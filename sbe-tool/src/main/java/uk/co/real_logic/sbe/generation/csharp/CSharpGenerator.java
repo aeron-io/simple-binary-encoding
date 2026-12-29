@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2025 Real Logic Limited.
+ * Copyright 2013-2026 Real Logic Limited.
  * Copyright (C) 2017 MarketFactory, Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -594,7 +594,9 @@ public class CSharpGenerator implements CodeGenerator
                     indent + INDENT + "const int sizeOfLengthField = %3$d;\n" +
                     indent + INDENT + "int limit = _parentMessage.Limit;\n" +
                     indent + INDENT + "_buffer.CheckLimit(limit + sizeOfLengthField);\n" +
-                    indent + INDENT + "int dataLength = (int)_buffer.%4$sGet%5$s(limit);\n" +
+                    indent + INDENT + "var lengthValue = _buffer.%4$sGet%5$s(limit);\n" +
+                    generateMaxLengthCheck(indent, lengthEncoding, "lengthValue") +
+                    indent + INDENT + "int dataLength = (int)lengthValue;\n" +
                     indent + INDENT + "int bytesCopied = Math.Min(dst.Length, dataLength);\n" +
                     indent + INDENT + "_parentMessage.Limit = limit + sizeOfLengthField + dataLength;\n" +
                     indent + INDENT + "_buffer.GetBytes(limit + sizeOfLengthField, dst.Slice(0, bytesCopied));\n\n" +
@@ -616,7 +618,9 @@ public class CSharpGenerator implements CodeGenerator
                     indent + INDENT + "const int sizeOfLengthField = %2$d;\n" +
                     indent + INDENT + "int limit = _parentMessage.Limit;\n" +
                     indent + INDENT + "_buffer.CheckLimit(limit + sizeOfLengthField);\n" +
-                    indent + INDENT + "int dataLength = (int)_buffer.%3$sGet%4$s(limit);\n" +
+                    indent + INDENT + "var lengthValue = _buffer.%3$sGet%4$s(limit);\n" +
+                    generateMaxLengthCheck(indent, lengthEncoding, "lengthValue") +
+                    indent + INDENT + "int dataLength = (int)lengthValue;\n" +
                     indent + INDENT + "byte[] data = new byte[dataLength];\n" +
                     indent + INDENT + "_parentMessage.Limit = limit + sizeOfLengthField + dataLength;\n" +
                     indent + INDENT + "_buffer.GetBytes(limit + sizeOfLengthField, data);\n\n" +
@@ -638,6 +642,7 @@ public class CSharpGenerator implements CodeGenerator
                     indent + "public int Set%1$s(ReadOnlySpan<byte> src)\n" +
                     indent + "{\n" +
                     "%6$s" +
+                    generateMaxLengthCheck(indent, lengthEncoding, "src.Length") +
                     indent + INDENT + "const int sizeOfLengthField = %2$d;\n" +
                     indent + INDENT + "int limit = _parentMessage.Limit;\n" +
                     indent + INDENT + "_parentMessage.Limit = limit + sizeOfLengthField + src.Length;\n" +
@@ -663,7 +668,9 @@ public class CSharpGenerator implements CodeGenerator
                         indent + INDENT + "const int sizeOfLengthField = %2$d;\n" +
                         indent + INDENT + "int limit = _parentMessage.Limit;\n" +
                         indent + INDENT + "_buffer.CheckLimit(limit + sizeOfLengthField);\n" +
-                        indent + INDENT + "int dataLength = (int)_buffer.%3$sGet%4$s(limit);\n" +
+                        indent + INDENT + "var lengthValue = _buffer.%3$sGet%4$s(limit);\n" +
+                        generateMaxLengthCheck(indent, lengthEncoding, "lengthValue") +
+                        indent + INDENT + "int dataLength = (int)lengthValue;\n" +
                         indent + INDENT + "_parentMessage.Limit = limit + sizeOfLengthField + dataLength;\n" +
                         indent + INDENT + "return _buffer.GetStringFromBytes(%1$sResolvedCharacterEncoding," +
                         " limit + sizeOfLengthField, dataLength);\n" +
@@ -674,8 +681,9 @@ public class CSharpGenerator implements CodeGenerator
                         indent + INDENT + "var encoding = %1$sResolvedCharacterEncoding;\n" +
                         indent + INDENT + "const int sizeOfLengthField = %2$d;\n" +
                         indent + INDENT + "int limit = _parentMessage.Limit;\n" +
-                        indent + INDENT + "int byteCount = _buffer.SetBytesFromString(encoding, value, " +
-                        "limit + sizeOfLengthField);\n" +
+                        indent + INDENT + "int byteCount = encoding.GetByteCount(value);\n" +
+                        generateMaxLengthCheck(indent, lengthEncoding, "byteCount") +
+                        indent + INDENT + "_buffer.SetBytesFromString(encoding, value, limit + sizeOfLengthField);\n" +
                         indent + INDENT + "_parentMessage.Limit = limit + sizeOfLengthField + byteCount;\n" +
                         indent + INDENT + "_buffer.%3$sPut%4$s(limit, (%5$s)byteCount);\n" +
                         indent + "}\n",
@@ -691,6 +699,26 @@ public class CSharpGenerator implements CodeGenerator
         }
 
         return sb;
+    }
+
+    private static int maxVarDataLength(final Encoding lengthEncoding)
+    {
+        final long maxValue = lengthEncoding.applicableMaxValue().longValue();
+        // The length is cast to int, which the maxValue of a uint64 (negative as a long) does not fit.
+        return maxValue < 0 ? Integer.MAX_VALUE : (int)Math.min(maxValue, Integer.MAX_VALUE);
+    }
+
+    private static String generateMaxLengthCheck(
+        final String indent, final Encoding lengthEncoding, final String lengthName)
+    {
+        final int maxLength = maxVarDataLength(lengthEncoding);
+
+        return
+            indent + INDENT + "if (" + lengthName + " > " + maxLength + ")\n" +
+            indent + INDENT + "{\n" +
+            indent + INDENT + INDENT + "throw new IndexOutOfRangeException(" +
+            "\"length > maxValue for type: \" + " + lengthName + ");\n" +
+            indent + INDENT + "}\n\n";
     }
 
     private void generateBitSet(final List<Token> tokens) throws IOException
@@ -2345,6 +2373,16 @@ public class CSharpGenerator implements CodeGenerator
             if (characterEncoding == null)
             {
                 final String name = Generators.toUpperFirstChar(varDataToken.name());
+                final Encoding lengthEncoding = lengthToken.encoding();
+                final String lengthGetter = toUpperFirstChar(lengthEncoding.primitiveType().primitiveName()) + "Get" +
+                    generateByteOrder(lengthEncoding.byteOrder(), sizeOfLengthField);
+                // not <X>Length(), which casts the length to int before it can be checked
+                append(sb, indent, 0 == varDataToken.version() ?
+                    "{" : "if (_actingVersion >= " + varDataToken.version() + ")\n" + indent + "{");
+                append(sb, indent, "    _buffer.CheckLimit(_parentMessage.Limit + " + sizeOfLengthField + ");");
+                append(sb, indent, "    var lengthValue = _buffer." + lengthGetter + "(_parentMessage.Limit);");
+                sb.append(generateMaxLengthCheck(indent, lengthEncoding, "lengthValue"));
+                append(sb, indent, "}");
                 append(sb, indent, "builder.Append(" + name + "Length()).Append(\" bytes of raw data\");");
                 append(sb, indent, "_parentMessage.Limit = _parentMessage.Limit + " +
                     sizeOfLengthField + " + " + name + "Length();\n");
