@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2025 Real Logic Limited.
+ * Copyright 2013-2026 Real Logic Limited.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -181,7 +181,7 @@ public class CGenerator implements CodeGenerator
                     "};\n",
                     structName));
 
-                out.append(generateMessageFlyweightFunctions(structName, msgToken, ir.namespaces()));
+                out.append(generateMessageFlyweightFunctions(structName, msgToken, fields, ir.namespaces()));
 
                 out.append(generateFieldFunctions(ir.namespaces(), structName, structName, fields));
 
@@ -213,15 +213,16 @@ public class CGenerator implements CodeGenerator
             final Token numInGroupToken = Generators.findFirst("numInGroup", tokens, i);
             final String cTypeForNumInGroup = cTypeName(numInGroupToken.encoding().primitiveType());
 
-            generateGroupStruct(sb, groupName);
-            generateGroupHeaderFunctions(sb, scope, groupName, tokens, i);
-
+            final int groupIndex = i;
             ++i;
             final int groupHeaderTokenCount = tokens.get(i).componentTokenCount();
             i += groupHeaderTokenCount;
 
             final List<Token> fields = new ArrayList<>();
             i = collectFields(tokens, i, fields);
+
+            generateGroupStruct(sb, groupName);
+            generateGroupHeaderFunctions(sb, scope, groupName, tokens, fields, groupIndex);
             sb.append(generateFieldFunctions(scope, groupName, outermostStruct, fields));
 
             final List<Token> groups = new ArrayList<>();
@@ -258,6 +259,7 @@ public class CGenerator implements CodeGenerator
         final CharSequence[] scope,
         final String groupName,
         final List<Token> tokens,
+        final List<Token> fields,
         final int index)
     {
         final String dimensionsStructName = formatScopedName(scope, tokens.get(index + 1).name());
@@ -291,13 +293,15 @@ public class CGenerator implements CodeGenerator
             "    }\n\n" +
             "    codec->block_length = %2$s_blockLength(&dimensions);\n" +
             "    codec->count = %2$s_numInGroup(&dimensions);\n" +
+            "%4$s" +
             "    codec->index = -1;\n" +
             "    codec->acting_version = acting_version;\n" +
             "    codec->position_ptr = pos;\n" +
             "    *codec->position_ptr = *codec->position_ptr + %3$d;\n\n" +
             "    return codec;\n" +
             "}\n",
-            groupName, dimensionsStructName, dimensionHeaderLength));
+            groupName, dimensionsStructName, dimensionHeaderLength,
+            generateBlockLengthCheck(fields, "codec->block_length", "codec->count > 0", "E111")));
 
         final long minCount = numInGroupToken.encoding().applicableMinValue().longValue();
         final String minCheck = minCount > 0 ? "count < " + minCount + " || " : "";
@@ -1167,7 +1171,8 @@ public class CGenerator implements CodeGenerator
             "#define E107 -50107 // BUF_SHORT_FLYWEIGHT\n" +
             "#define E108 -50108 // BUF_SHORT_NXT_GRP_IND\n" +
             "#define E109 -50109 // STR_TOO_LONG_FOR_LEN_TYP\n" +
-            "#define E110 -50110 // CNT_OUT_RANGE\n\n" +
+            "#define E110 -50110 // CNT_OUT_RANGE\n" +
+            "#define E111 -50111 // GRP_BLOCK_LEN_SHORT\n\n" +
 
             "#ifndef SBE_STRERROR_DEFINED\n" +
             "#define SBE_STRERROR_DEFINED\n" +
@@ -1193,6 +1198,8 @@ public class CGenerator implements CodeGenerator
             "            return \"std::string too long for length type\";\n" +
             "        case E110:\n" +
             "            return \"count outside of allowed range\";\n" +
+            "        case E111:\n" +
+            "            return \"blockLength too short for group\";\n" +
             "        default:\n" +
             "            return \"unknown error\";\n" +
             "    }\n" +
@@ -1893,7 +1900,7 @@ public class CGenerator implements CodeGenerator
     }
 
     private CharSequence generateMessageFlyweightFunctions(
-        final String structName, final Token token, final CharSequence[] scope)
+        final String structName, final Token token, final List<Token> fields, final CharSequence[] scope)
     {
         final String blockLengthType = cTypeName(ir.headerStructure().blockLengthType());
         final String templateIdType = cTypeName(ir.headerStructure().templateIdType());
@@ -2048,6 +2055,7 @@ public class CGenerator implements CodeGenerator
             "    const uint64_t acting_version,\n" +
             "    const uint64_t buffer_length)\n" +
             "{\n" +
+            "%14$s" +
             "    return %10$s_reset(\n" +
             "        codec,\n" +
             "        buffer,\n" +
@@ -2110,7 +2118,29 @@ public class CGenerator implements CodeGenerator
             structName,
             messageHeaderStruct,
             semanticVersion,
-            toUppercaseWithUnderscores(structName));
+            toUppercaseWithUnderscores(structName),
+            generateBlockLengthCheck(fields, "acting_block_length", null, "E100"));
+    }
+
+    private static String generateBlockLengthCheck(
+        final List<Token> fields, final String blockLengthName, final String condition, final String errorCode)
+    {
+        final String minBlockLength = Generators.minBlockLengthExpression(fields, "acting_version");
+        if (null == minBlockLength)
+        {
+            return "";
+        }
+
+        // The group check, which has a condition, stays on with SBE_NO_BOUNDS_CHECK.
+        final String tooShort = "(" + blockLengthName + " < " + minBlockLength + ")";
+        return
+            (null == condition ?
+            "    if (SBE_BOUNDS_CHECK_EXPECT(" + tooShort + ", false))\n" :
+            "    if (" + tooShort + " && (" + condition + "))\n") +
+            "    {\n" +
+            "        errno = " + errorCode + ";\n" +
+            "        return NULL;\n" +
+            "    }\n";
     }
 
     private String toUppercaseWithUnderscores(final String camelCaseString)
