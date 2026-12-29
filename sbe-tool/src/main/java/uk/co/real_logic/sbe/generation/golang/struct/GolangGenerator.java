@@ -137,7 +137,7 @@ public class GolangGenerator implements CodeGenerator
             generateTypeDeclaration(sb, messageHeader);
             generateTypeBodyComposite(sb, messageHeader, tokens.subList(1, tokens.size() - 1));
 
-            generateEncodeDecode(sb, messageHeader, tokens.subList(1, tokens.size() - 1), false, false);
+            generateEncodeDecode(sb, messageHeader, tokens.subList(1, tokens.size() - 1), false, false, 0);
             generateCompositePropertyElements(sb, messageHeader, tokens.subList(1, tokens.size() - 1));
             out.append(generateFileHeader(ir.namespaces()));
             out.append(sb);
@@ -655,7 +655,8 @@ public class GolangGenerator implements CodeGenerator
         final String typeName,
         final List<Token> tokens,
         final boolean isMessage,
-        final boolean isExtensible)
+        final boolean isExtensible,
+        final int groupBlockLength)
     {
         final char varName = Character.toLowerCase(typeName.charAt(0));
         final StringBuilder encode = new StringBuilder();
@@ -777,6 +778,10 @@ public class GolangGenerator implements CodeGenerator
                     // Newer version extra fields check
                     if (isExtensible && !extensionStarted)
                     {
+                        gap = Math.max(0, groupBlockLength - currentOffset);
+                        encode.append(generateEncodeOffset(gap, ""));
+                        decode.append(generateDecodeOffset(gap, ""));
+                        currentOffset += gap;
                         generateExtensionCheck(decode, varName);
                         extensionStarted = true;
                     }
@@ -788,17 +793,15 @@ public class GolangGenerator implements CodeGenerator
                         encode, decode, rangeCheck, currentOffset);
 
                     // Recurse
-                    gap = Math.max(0,
-                        signalToken.encodedLength() -
-                            generateEncodeDecode(
-                                nested,
-                                typeName + toUpperFirstChar(signalToken.name()),
-                                tokens.subList(i + 5, tokens.size() - 1),
-                                false, true));
+                    generateEncodeDecode(
+                        nested,
+                        typeName + toUpperFirstChar(signalToken.name()),
+                        tokens.subList(i + 5, tokens.size() - 1),
+                        false, true, signalToken.encodedLength());
 
-                    // Group gap block length handling
-                    encode.append(generateEncodeOffset(gap, "\t")).append("\t}\n");
-                    decode.append(generateDecodeOffset(gap, "\t")).append("\t}\n");
+                    // Close the group loops
+                    encode.append("\t}\n");
+                    decode.append("\t}\n");
 
                     // And we can move over this group to the END_GROUP
                     i += signalToken.componentTokenCount() - 1;
@@ -808,6 +811,10 @@ public class GolangGenerator implements CodeGenerator
                     // Newer version extra fields check
                     if (isExtensible && !extensionStarted)
                     {
+                        gap = Math.max(0, groupBlockLength - currentOffset);
+                        encode.append(generateEncodeOffset(gap, ""));
+                        decode.append(generateDecodeOffset(gap, ""));
+                        currentOffset += gap;
                         generateExtensionCheck(decode, varName);
                     }
                     // Close out this group and unwind
@@ -819,6 +826,10 @@ public class GolangGenerator implements CodeGenerator
                     // Newer version extra fields check
                     if (isExtensible && !extensionStarted)
                     {
+                        gap = Math.max(0, groupBlockLength - currentOffset);
+                        encode.append(generateEncodeOffset(gap, ""));
+                        decode.append(generateDecodeOffset(gap, ""));
+                        currentOffset += gap;
                         generateExtensionCheck(decode, varName);
                         extensionStarted = true;
                     }
@@ -1563,7 +1574,7 @@ public class GolangGenerator implements CodeGenerator
             generateTypeDeclaration(sb, compositeName);
             generateTypeBodyComposite(sb, compositeName, tokens.subList(1, tokens.size() - 1));
 
-            generateEncodeDecode(sb, compositeName, tokens.subList(1, tokens.size() - 1), false, false);
+            generateEncodeDecode(sb, compositeName, tokens.subList(1, tokens.size() - 1), false, false, 0);
             generateEncodedLength(sb, compositeName, tokens.get(0).encodedLength());
 
             generateCompositePropertyElements(sb, compositeName, tokens.subList(1, tokens.size() - 1));
@@ -2132,7 +2143,7 @@ public class GolangGenerator implements CodeGenerator
         final String schemaVersionType = golangTypeName(ir.headerStructure().schemaVersionType());
         final String semanticVersion = ir.semanticVersion() == null ? "" : ir.semanticVersion();
 
-        generateEncodeDecode(sb, typeName, tokens, true, true);
+        generateEncodeDecode(sb, typeName, tokens, true, true, 0);
 
         sb.append(String.format(
             "\nfunc (*%1$s) SbeBlockLength() (blockLength %2$s) {\n" +
