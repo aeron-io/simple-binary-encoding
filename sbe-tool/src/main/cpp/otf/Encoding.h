@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2025 Real Logic Limited.
+ * Copyright 2013-2026 Real Logic Limited.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -157,7 +157,7 @@ class PrimitiveValue
 {
 public:
     PrimitiveValue(PrimitiveType type, std::size_t valueLength, const char *value) :
-        m_type(type)
+        m_type(type), m_size(0), m_value()
     {
         if (0 == valueLength)
         {
