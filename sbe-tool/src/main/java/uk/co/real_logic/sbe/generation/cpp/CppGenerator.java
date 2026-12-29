@@ -1202,11 +1202,20 @@ public class CppGenerator implements CodeGenerator
                 indent + "        std::uint64_t lengthOfLengthField = %2$d;\n" +
                 indent + "        std::uint64_t lengthPosition = sbePosition();\n" +
                 indent + "        %3$s lengthFieldValue = %4$s(length);\n" +
+                indent + "        if ((lengthPosition > m_bufferLength) ||\n" +
+                indent + "            ((m_bufferLength - lengthPosition) < lengthOfLengthField))\n" +
+                indent + "        {\n" +
+                indent + "            throw std::runtime_error(\"buffer too short for length [E100]\");\n" +
+                indent + "        }\n" +
                 indent + "        sbePosition(lengthPosition + lengthOfLengthField);\n" +
                 indent + "        std::memcpy(m_buffer + lengthPosition, &lengthFieldValue, sizeof(%3$s));\n" +
                 indent + "        if (length != %3$s(0))\n" +
                 indent + "        {\n" +
                 indent + "            std::uint64_t pos = sbePosition();\n" +
+                indent + "            if (length > (m_bufferLength - pos))\n" +
+                indent + "            {\n" +
+                indent + "                throw std::runtime_error(\"buffer too short [E100]\");\n" +
+                indent + "            }\n" +
                 indent + "            sbePosition(pos + length);\n" +
                 indent + "            std::memcpy(m_buffer + pos, src, length);\n" +
                 indent + "        }\n" +
